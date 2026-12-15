@@ -1,0 +1,131 @@
+{
+  "snapshot_date": "2026-12-15",
+  "hardware": "Lenovo Yoga Slim 7x 83ED, Snapdragon X Elite",
+  "os": {
+    "name": "macOS",
+    "version": "27.3",
+    "build": "26C60",
+    "visible_memory_gib": 8,
+    "installed_memory_gb_approx": 32,
+    "apfs_container_gib_approx": 48
+  },
+  "source": {
+    "board": "sqlsec/Snapdragon-Hackintosh",
+    "board_commit": "3563c007c6de461a9c6899f8e0ffe091dbd8e971",
+    "native_metal_commit": "f884d7ea60213e366d6b3da4d3427ac151b41ad2",
+    "board_gpu_patch": "v59",
+    "mesa_commit": "85fda3b36405bcaea8bffc64aa4f2651dc90770d",
+    "workflow": "https://github.com/dumike/x1e-metal-build/blob/8680a70ef1813428cea353f17fe153506aa19f4c/.github/workflows/build.yml",
+    "run": "https://github.com/dumike/x1e-metal-build/actions/runs/49503837906"
+  },
+  "boot": {
+    "firmware_order_changed": false,
+    "boot_next_consumed": true,
+    "default_in_unixnu": "macos",
+    "timeout_seconds": 8,
+    "args_digest": "SHA-256 of UTF-8 args followed by one LF",
+    "entries": [
+      {
+        "id": "macos",
+        "purpose": "internal",
+        "hz": 90,
+        "render": "native",
+        "arguments": 57,
+        "args_sha256": "f5ebbdfe6efe17c86cd4df1286964ccca30ce250a619c45f55cac7c28869d65d",
+        "args_verified_on_device": true,
+        "login_observed": true,
+        "payload": "Payloads/kc-wifi.macho"
+      },
+      {
+        "id": "macos-dp",
+        "purpose": "external",
+        "hz": 90,
+        "render": "native",
+        "arguments": 60,
+        "args_sha256": "3c32edf03ce032b7bfff671c06b27dad36a39f74f07f8f35eb73a71707718902",
+        "args_verified_on_device": false,
+        "login_observed": null,
+        "payload": "Payloads/kc-wifi.macho"
+      },
+      {
+        "id": "macos-wifi",
+        "purpose": "fallback_with_wifi",
+        "hz": 60,
+        "render": "cpu",
+        "login_observed": true,
+        "payload": "Payloads/kc-wifi.macho"
+      },
+      {
+        "id": "macos-b38",
+        "purpose": "fallback_display_only",
+        "hz": 60,
+        "render": "cpu",
+        "login_observed": true,
+        "payload": "Payloads/kc-b38.macho"
+      }
+    ]
+  },
+  "published_build_executable_sha256": {
+    "NativeAdrenoMetalV2": "b6b68fd66835425e81bc14cb420ebd68d3f9c11fe34cea1410510fdd33dadcd6",
+    "X1EAudio": "ce1063a1fc5d065fb4372c4fc057b3c4226fd71ff16155f9747c04046000a0b5",
+    "x1e-vt-encoderd": "247c002fb14ad3c0b9f3fffa838faaa42d76a7ec0b7d36089cfe5df46430b155"
+  },
+  "internal_panel": {
+    "pixel_size": [
+      2944,
+      1840
+    ],
+    "logical_size": [
+      1472,
+      920
+    ],
+    "backing_scale_factor": 2,
+    "hz": 90,
+    "system_and_user_config_readback": true,
+    "measured_fps": null,
+    "CAEnableDeepFramebuffer": false,
+    "CAEnableFramebufferCompression": false,
+    "CAEnableIOSurfaceCompression": false
+  },
+  "local_deltas": [
+    "cpu_metal_stride_and_copy",
+    "gop_lossless_b38",
+    "wifi_infrastructure_role_with_provider_check",
+    "two_cpu_fallback_entries",
+    "windowserver_and_global_framebuffer_preferences",
+    "user_tap_to_click",
+    "hidpi_2x_90hz",
+    "only_PerfPowerServices_disabled_in_thermal_followup"
+  ],
+  "observed": {
+    "active_native_gpu": true,
+    "login_completed": true,
+    "wifi_reassociated_before_login": true,
+    "https_response_code": 200,
+    "safari_page_visible": true,
+    "window_drag_smooth_by_user": true,
+    "tap_to_click_by_user": true,
+    "bluetooth_controller_on": true,
+    "audio_device_registered": true,
+    "video_service_registered": true,
+    "photos_launch": "failed_CAMetalLayerInvalid_unsupported_extended_range_format",
+    "PerfPowerServices": "disabled_unloaded",
+    "thermalmonitord": "running",
+    "powerd": "running"
+  },
+  "not_verified": [
+    "cold_boot_after_final_preferences",
+    "f12_entry_after_power_cycle",
+    "hidpi_after_reboot",
+    "photos_after_final_scale_change",
+    "external_display",
+    "bluetooth_pairing",
+    "audio_playback",
+    "microphone",
+    "hardware_video_workload",
+    "sleep_resume",
+    "battery_runtime",
+    "long_term_stability",
+    "full_apfs_health"
+  ]
+}
