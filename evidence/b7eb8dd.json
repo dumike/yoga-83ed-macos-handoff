@@ -1,0 +1,85 @@
+{
+  "recorded": "2026-12-17",
+  "source": {
+    "board": "b7eb8dd7dd46efda09a0c7af4ad4fec116ba17b6",
+    "xnu": "2681bf70974903c0243181ce1f4c106650d49305",
+    "droidvm": "524d27bf57ae92375aa39e3a81e11727c08973ff",
+    "profile": "legacy",
+    "compiler": "LLVM 21",
+    "camera": "X1E_CAMERA_LINUX v7.3.8 / opt-in"
+  },
+  "prior_handoff": "9f0abf8c805b2b45f6a8de3f747bac09214bc9fc",
+  "default_series_count": 42,
+  "extra_0034": false,
+  "static_samples": {
+    "0005": 2,
+    "0006": 4,
+    "0007": 17,
+    "0009": 1,
+    "0014": 1,
+    "0021": 1,
+    "0026": 1,
+    "0027": 4,
+    "0031": 1,
+    "0036": 2,
+    "0039": 1
+  },
+  "static_only": true,
+  "wifi_patches": {
+    "X1EWifi-83ED.patch": "711b14aafedba6594c9178053b89e55d92a310f7e4a2151da5e2070635b40efd",
+    "X1EWifiAwdl-83ED.patch": "f58b355b7b57161ca94f5b63df243615f05510d2a622ef1a489502e74ebffb6d"
+  },
+  "audio": {
+    "allowlist_patch": "4c323167832931bddbab1f83a0f58192bde71590a5b46b739a93a2593568d046",
+    "active_script": "331316113d65ed26e00835156eb79b0ebf7c8fc34735c7c9ba2da3dad08d4383",
+    "active_args_sha256_with_lf": "f4260a6f234d586b95a9f2db05bcae6d0f457af0cfff597acaa95c438d7fbd14"
+  },
+  "graphics": {
+    "air_xr10_tiled": 49837267655,
+    "commit": "0e66b2b1ada7b3bbb1567db00df3af7ef8bd8d41",
+    "installed_executable": "1cad93834f04b3efac41c3aee02e0e618c3ae473d2a428533bac6ea0fb14b854"
+  },
+  "internal": {
+    "EFI/UniXNU/Y83TOP.efi": "fd1d74420ec9d09a349c43279b073cfd400b9842a50c6008a394f1a19194829b",
+    "EFI/UniXNU/y83top.toml": "ecc415b7adc329281edc36ec34de6b8c79f9f1c94f6902b2b3d0d8d71305a363",
+    "EFI/UniXNU/Drivers/Y83B7.efi": "5f58e1ffa1f804578b9de4a35f230b468d0a873463c2a71d3e6f35d1d9a296ba",
+    "EFI/UniXNU/Payloads/kc-b7.macho": "ba818ab22273564c11df5b2d9e45922c6c56743dbde4ee138601cd94a95dbdee",
+    "EFI/UniXNU/Payloads/kc-b7.macho.zro": "87d3fa326e9fa8533b57e9d1edee806b99793a1f195597d4a8af03d4cf59a50e",
+    "EFI/UniXNU/Payloads/kc-b7.macho.adt": "1d98b3ed129c4b5eac8ff8f81ec515afc12e3041eb86fb48a673cf3c69401ae1",
+    "EFI/UniXNU/Payloads/kc-b7.macho.gpuaddon": "c4d71b06a90c76862d75e01980afd8a6daa10ffe56317774cb99f94a63c8260f",
+    "EFI/UniXNU/Payloads/kc-b7.macho.trustcache": "469a677af33f5b970768fa6e09a3da27a6eb81e2ab502268deefbf34c8afd971"
+  },
+  "external": {
+    "EFI/UniXNU/Drivers/Y83B7.efi": "5f58e1ffa1f804578b9de4a35f230b468d0a873463c2a71d3e6f35d1d9a296ba",
+    "EFI/UniXNU/Payloads/kc-26.macho": "550f484afef6c6a924ddb73ff33cebe65a14f7d28b9cd28b225bf7e58b5e9c3d",
+    "EFI/UniXNU/Payloads/kc-26.macho.adt": "56a9d44cface6d72e3695fe74f2628e23c9e152ef7d3ae1c5f7bdccc176477d6",
+    "EFI/UniXNU/Payloads/kc-26.macho.gpuaddon": "c4d71b06a90c76862d75e01980afd8a6daa10ffe56317774cb99f94a63c8260f",
+    "EFI/UniXNU/Payloads/kc-26.macho.trustcache": "469a677af33f5b970768fa6e09a3da27a6eb81e2ab502268deefbf34c8afd971",
+    "EFI/UniXNU/Payloads/kc-26.macho.zro": "c50bf84a5e7baabd97455370559064cf0e5326189865a28fb91ea6c983f57161",
+    "EFI/UniXNU/Payloads/kc-ctl.macho": "7521d65c5adced218fac92461bc483727361770e68d657f30a337e5ebc0c9a86",
+    "EFI/UniXNU/Payloads/kc-ctl.macho.adt": "a324bb6bc3a0a6b20dbdbb692cbf6d8074d6f74667e0797bc76b1fed81126eec",
+    "EFI/UniXNU/Payloads/kc-ctl.macho.gpuaddon": "c4d71b06a90c76862d75e01980afd8a6daa10ffe56317774cb99f94a63c8260f",
+    "EFI/UniXNU/Payloads/kc-ctl.macho.trustcache": "469a677af33f5b970768fa6e09a3da27a6eb81e2ab502268deefbf34c8afd971",
+    "EFI/UniXNU/Payloads/kc-ctl.macho.zro": "c2a8364e9616e4b4f5d83a5fb5e7a534bf888c0488c6149b505e7d4489a575cb",
+    "EFI/BOOT/BOOTAA64.EFI": "5726952405744711fe54caac9a3a9f385c14b20d6e26f522764642e4e29daa3d",
+    "EFI/UniXNU/y83ram.toml": "3910e6202cae2de94e8ea6fe1f06aed8483e8719c6f5ec5020f00ed07c4ebd15"
+  },
+  "tested_profile": "legacy",
+  "external_boot_tested": false,
+  "cdsp_inference_tested": false,
+  "validation": {
+    "legacy_loaded_checked": 91,
+    "usable_bytes": 31941722112,
+    "ram_bytes_compared": 9663676416,
+    "panel_safe_points": 0,
+    "reference": "Apple Paravirtual device 26A434",
+    "pixel_tolerance": 2,
+    "pixel_matches": 19,
+    "over_tolerance": {
+      "04_msaa4_resolve": 236,
+      "13_small_system_icons_composite": 544
+    },
+    "pixel_total_cases": 21,
+    "pixel_reference_run": 49860227237
+  }
+}

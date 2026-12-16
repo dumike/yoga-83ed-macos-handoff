@@ -1,0 +1,10 @@
+--- a/macos/yoga83ed-audio-awdl
++++ b/macos/yoga83ed-audio-awdl
+@@ -77,6 +77,7 @@
+ [ "$(sysctl -n kern.osversion)" = 26C60 ] && [ "$(sysctl -n hw.model)" = Mac17,11 ] || fail 3
+ # Only the two exact 26C60 profiles from the board's menu are supported.
+ case "$(sysctl -n kern.bootargs | shasum -a 256 | cut -d' ' -f1)" in
++    f4260a6f234d586b95a9f2db05bcae6d0f457af0cfff597acaa95c438d7fbd14) display=panel ;;
+     f5ebbdfe6efe17c86cd4df1286964ccca30ce250a619c45f55cac7c28869d65d) display=panel ;;
+     3c32edf03ce032b7bfff671c06b27dad36a39f74f07f8f35eb73a71707718902) display=dp ;;
+     *) fail 4 ;;
