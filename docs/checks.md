@@ -1,5 +1,7 @@
 # 只读核验
 
+> 历史快照 · 保留早期做法和当时读数。当前引导、P3、缩放与验收请先看[12 月 16 日晚交接](2026-12-16.md)和[现役菜单](../config/panel34/)。
+
 先在 Yoga 用 `/bin/bash tools/desktop83.sh` 确认当前模式、挂接状态、音频、光感和视频状态。[本轮记录](wireless-display.md) 列出了两份菜单与检查范围。
 
 [交接首页](../README.md) · [基线 JSON](../baseline.json) · [下一轮任务](next.md)

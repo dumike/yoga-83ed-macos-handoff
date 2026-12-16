@@ -1,5 +1,7 @@
 # Yoga 83ED · 内存接管和引导验证
 
+> 历史快照 · 保留早期做法和当时读数。当前引导、P3、缩放与验收请先看[12 月 16 日晚交接](2026-12-16.md)和[现役菜单](../config/panel34/)。
+
 ## 当前状态
 
 **已将 32 GiB 入口设为永久默认。** 从 Ubuntu 试用环境二次复查了 22 个文件和新的 Boot0003 所指的路径。通过固件变量及 `efibootmgr` 两种读数核对 `BootOrder = 0003,0001,0002,0000`，未设置 `BootNext`。三个主要入口依次为已验证的 32 GiB macOS、Windows Boot Manager、原版 8 GiB macOS。原启动记录和 GPT 均未改动。新入口仍使用 `Yoga 83ED RAM trial` 名称，标题中的 trial 保留以便区分。恢复原来的入口可在开机时按 F12 选原 UniXNU。

@@ -1,4 +1,6 @@
 {
+  "historical_snapshot": "912b399, before the panel and memory update",
+  "superseded_by": "evidence/panel34.json",
   "snapshot_date": "2026-12-16",
   "hardware": "Lenovo Yoga Slim 7x 83ED, Snapdragon X Elite",
   "os": {

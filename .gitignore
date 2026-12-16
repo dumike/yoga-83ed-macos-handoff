@@ -26,3 +26,19 @@ __pycache__/
 *.dmp
 *.raw
 .env
+
+# Machine-bound material on each 83ED
+machine.env
+mac.conf
+*.adt
+*.top
+*.zro
+*.gpuaddon
+*.trustcache
+*.ipsw
+*.img.gz
+*.macho.gz
+*.tar
+*.tar.gz
+*.known
+*.dmg

@@ -1,5 +1,7 @@
 # 无线、显示和启动任务复测
 
+> 历史快照 · 保留早期做法和当时读数。当前引导、P3、缩放与验收请先看[12 月 16 日晚交接](2026-12-16.md)和[现役菜单](../config/panel34/)。
+
 2026 年 12 月 16 日，Yoga Slim 7x 83ED，macOS 27.3（26C60）。本页更新 [2220e91 交接快照](https://github.com/dumike/yoga-83ed-macos-handoff/tree/2220e9192d61a00eafe9ef67eda0acefab8945b5)。[本轮脱敏数据](../evidence/wireless-display.json) 保留了两次修复之间的边界。
 
 ## 两个无线接口

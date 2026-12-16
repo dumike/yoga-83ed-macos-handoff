@@ -1,5 +1,7 @@
 # Yoga 83ED · 11 项内核补丁复核
 
+> 历史快照 · 保留早期做法和当时读数。当前引导、P3、缩放与验收请先看[12 月 16 日晚交接](2026-12-16.md)和[现役菜单](../config/panel34/)。
+
 > 以下保留旧内核的记录。新版校验器也接受 [AWDL 修复版](wireless-display.md) 的固定摘要。两份集合的 11 组样本均已重新核对。
 
 对照 [sqlsec/Snapdragon-Hackintosh 固定版本的补丁清单](https://github.com/sqlsec/Snapdragon-Hackintosh/blob/3563c007c6de461a9c6899f8e0ffe091dbd8e971/patches/xnu-x1e/series)，核查内置盘默认项加载的 `kc-wifi.macho`。当前系统运行 DEVELOPMENT 内核。该文件取自本机引导分区备份，核对时与实机文件的 SHA‑256 相同。

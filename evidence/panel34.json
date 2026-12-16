@@ -1,0 +1,105 @@
+{
+  "as_of": "2026-12-16T19:04:00+08:00",
+  "scope": "First Yoga, default warm restart, readback and user observation. Second machine untested.",
+  "previous_snapshot": "912b39996da49c53201b274ca832d45f0af5e9ae",
+  "board": "3563c007c6de461a9c6899f8e0ffe091dbd8e971",
+  "board_series": 39,
+  "added_patch": "0034-x1e-inner-shareable-normal-memory.patch",
+  "patch_sha256": "ee714616a479d930c5160ca35ff6257b84513f27ff8ca3c08bca09e5745848e0",
+  "apple_kernel_input": "26B123",
+  "system_build": "26C60",
+  "boot": {
+    "menu_dir": "config/panel34",
+    "first": "Y83TOP.efi",
+    "second": "Y83RAM.efi",
+    "next_override": false,
+    "timeout_s": 10,
+    "active_argv_items": 57,
+    "active_argv_lf_sha256": "f5ebbdfe6efe17c86cd4df1286964ccca30ce250a619c45f55cac7c28869d65d",
+    "menu_sha256": {
+      "y83top.toml": "e69aea280d750907e1d851f726032ce6bfc5040f3302f77372839f16eb25487c",
+      "y83ram.toml": "b990a2311df8054993a41b6822ff5b9bcfb3f0a9f213cfd8bfe4825ae4ac1600",
+      "unixnu.toml": "6fbac833076297e4d8119f986aa5a8017ec7403fbd0dda0b60d6be3fc251513c"
+    },
+    "restored_in_rehearsal": 32,
+    "read_back_on_target": 36
+  },
+  "cpu": {
+    "ncpu": 12,
+    "hw_memsize": 34359738368,
+    "tcr_sh0": 3,
+    "tcr_sh1": 3
+  },
+  "display": {
+    "builtin": true,
+    "pixels": [
+      2944,
+      1840
+    ],
+    "points": [
+      1472,
+      920
+    ],
+    "scale": 2,
+    "refresh_hz": 90,
+    "profile": "Display P3",
+    "safe_top_pt": 0,
+    "menu_pt": 30,
+    "subtype": 0,
+    "apple_menubaragent_signature_on_disk": true
+  },
+  "user_confirmed": {
+    "idle_capsule_absent": true,
+    "volume_hud": true,
+    "brightness_hud": true,
+    "fullscreen_and_clicks": true
+  },
+  "graphics": {
+    "workflow_commit": "6ba2b8dd7b73111f36e8e8a71bb332ba20d75bb8",
+    "run_id": 49730370597,
+    "artifact": "x1e-adreno-xr10-trial",
+    "artifact_sha256": "1e29b77e28606ea4ce5aae8db3fee08336eda40524d41d8ffa951c51b29642da",
+    "bundle_executable_sha256": "c8e17e334a5f724767cec54269d7551756f56fe9483b4694963c7d1ce6c94d13"
+  },
+  "services": {
+    "en0_active": true,
+    "awdl_started": 1,
+    "awdl_attached": 1,
+    "awdl_dp_mode": 4,
+    "awdl_mtu": 1500,
+    "audio_stage": 70,
+    "audio_error": 0,
+    "timezone": "Asia/Shanghai",
+    "sensor_init_at_sample": "pending",
+    "sensor_files_verified": 62,
+    "primary_files_verified": 34
+  },
+  "audit": {
+    "tracked_entries": 363,
+    "touched_source_paths_checked": 41,
+    "kc_members": 110,
+    "board_drivers": 11,
+    "required_members": 52,
+    "sampled_functions": 37,
+    "sampled_groups": 12,
+    "awdl_host_checks": 1657,
+    "awdl_ba_original_test": "does not compile against pinned bridge",
+    "native_tests_passing_unmodified": 15,
+    "native_tests_total": 16,
+    "qrtr_original_test": "RESUME_TX mismatch. Only a copy with receiver expectation passed."
+  },
+  "unverified": [
+    "cold boot",
+    "stress under 0034",
+    "fallback selection on final menus",
+    "private Wi-Fi address over the air",
+    "AirDrop transfer",
+    "screen sharing HUD",
+    "external display",
+    "late sensor startup",
+    "photo editing and all Weather effects",
+    "sleep",
+    "camera",
+    "second installation"
+  ]
+}
