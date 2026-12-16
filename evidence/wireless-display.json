@@ -1,0 +1,94 @@
+{
+  "date": "2026-12-16",
+  "build": "26C60",
+  "mach_timebase_hz": 24000000,
+  "prior_s": {
+    "join": 101.5,
+    "auth": 178.96,
+    "connected": 179.23,
+    "link": 179.25,
+    "disconnect": 307.21,
+    "reconnect": 369.5
+  },
+  "trial_s": {
+    "awdl.published": 3.19483,
+    "main.attached": 3.89786,
+    "awdl.driver.up": 3.90276,
+    "match": 97.54096,
+    "join.begin": 97.54643,
+    "awdl.suspend": 97.55985,
+    "join.driver": 97.56178,
+    "auth.begin": 97.60333,
+    "assoc.begin": 97.77719,
+    "assoc.ok": 97.81678,
+    "connected": 97.83828,
+    "link.active": 97.85187,
+    "ipv4.event": 98.89814
+  },
+  "measured_join_to_auth_s": 0.0569,
+  "measured_join_to_link_s": 0.30544,
+  "unresolved": {
+    "private_address_code": 22,
+    "driver_last_err": -19,
+    "reason_34_recurrence_unknown": true,
+    "airdrop_transfer_tested": false
+  },
+  "first_fixed_boot": {
+    "checked_seconds": 1749,
+    "awdl_timeouts": 0,
+    "observed_disconnects": 0,
+    "https_passed": 5,
+    "https_tried": 5,
+    "awdl_started": 1,
+    "awdl_attached": 1
+  },
+  "display_helper": {
+    "sha256": "8e12eb64802d752931f438347f1307090e8351684a29484f12fda3060ed9e5b3",
+    "profile_watchdog_simulations": 7,
+    "awdl_simulations": 8,
+    "override_files_checked": 4
+  },
+  "menus_verified_on_disk": true,
+  "second_boot": {
+    "service_exit_code": 0,
+    "preset_count": 9,
+    "confirmed_on_screen": true,
+    "up_s": 326,
+    "default_route": "en0",
+    "profile": "internal",
+    "auto_join_confirmed": true,
+    "awdl_started": 1,
+    "awdl_attached": 1,
+    "awdl_timeouts": 0,
+    "observed_disconnects": 0,
+    "https_200": 3,
+    "https_tried": 3,
+    "logged_times_s": {
+      "awdl.driver.up": 3.90381,
+      "join.begin": 102.73715,
+      "auth.begin": 102.78562,
+      "connected": 103.01508,
+      "link.active": 103.03177
+    },
+    "join_to_auth_s": 0.04847,
+    "join_to_link_s": 0.29462,
+    "logical_resolution": [
+      1472,
+      920
+    ],
+    "pixel_resolution": [
+      2944,
+      1840
+    ],
+    "scale": 2,
+    "refresh_hz": 90,
+    "helper_runs": 1,
+    "audio_stage": 70,
+    "audio_period_errors": 0,
+    "sensor_requests_ok": 11,
+    "sensor_errors": 0,
+    "ambient_light_increasing": true
+  },
+  "dp_hardware_tested": false,
+  "airdrop_file_transfer_tested": false
+}

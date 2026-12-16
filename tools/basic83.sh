@@ -1,4 +1,8 @@
 export LC_ALL=C
+sysctl -b debug.x1e_wifi_awdl_stats 2>/dev/null | tr '\000' '\n' | awk '
+    NR==1 {for (i=1;i<=NF;i++) {if ($i=="started=1") s=1; if ($i=="attached=1") a=1}}
+    END {print (s && a) ? "AWDL started=1 attached=1" : "WARNING AWDL not confirmed"}
+'
 sysctl -n debug.x1e_wifi_awdl_dp_mode debug.x1e_wifi_awdl_mtu debug.x1e_fastrpc_start |paste -sd , -
 sysctl -n debug.x1e_audio_status | grep -Eo '^mode=[0-9]+ st=[0-9]+ err=-?[0-9]+|spk\(ok=[0-9]|mic\(ok=[0-9]|periodErr=[0-9]+'
 sysctl -n debug.x1e_sns_status |grep -oE '^act=[0-9]+ req=[0-9]+ respOk=[0-9]+ respErr=[0-9]+|color=[0-9]|alsEv=[0-9]+'

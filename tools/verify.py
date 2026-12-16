@@ -59,10 +59,37 @@ evidence = read_json("evidence/" + kernel["evidence"])
 assert kernel["uuid"].lower() == evidence["kernel_uuid"]
 assert kernel["patches_checked"] == len(evidence["items"]) == 11
 assert sum(len(t["code_samples"]) for t in evidence["items"].values()) == kernel["samples_checked"] == 35
+check = read_json(baseline["current_checks"])
+assert check["menus_verified_on_disk"] == boot["common_awdl_kernel_for_internal_and_dp"]
+assert boot["entries"][1]["args_sha256"] in script
+assert "wifi_awdl_stats" in script and "attached=1" in script
+assert "debug.x1e_boot_wdog=" not in script
+assert check["display_helper"]["sha256"] == service["files_sha256"]["macos/yoga83ed-audio-awdl"]
+assert systems[0]["path"] == "Payloads/kc-b38.macho"
+assert systems[2]["path"] == systems[3]["path"] == "Payloads/kc-wifi.macho"
+assert systems[3]["args"] == systems[0]["args"]
+assert systems[0]["args"].split().count("droidvm-display-hz=90") == 1
+assert "x1e-ext=2" in systems[1]["args"].split()
+assert "x1e-boot-wdog=300" in systems[1]["args"].split()
+second = boot["recovery_menu"]
+verify_file(repo / second["path"], second["sha256"])
+recovery = tomllib.loads((repo/second["path"]).read_text(encoding="utf8"))
+assert recovery["driver"][0]["path"] == "Drivers/DarwinBoot.efi"
+assert recovery["entry"][0]["path"] == "Payloads/kc-wifi.macho"
+assert recovery["boot"]["default"] == recovery["entry"][0]["id"]
+assert recovery["entry"][1]["args"] == systems[1]["args"]
+assert recovery["entry"][1]["path"] == systems[1]["path"]
+if boot["common_awdl_kernel_for_internal_and_dp"]:
+    assert systems[0]["path"] == systems[1]["path"]
+    assert recovery["entry"][3]["args"] == systems[0]["args"]
+assert set(boot["payload_sha256"]) == {row["path"] for row in systems}
+assert evidence["sha256"] == boot["payload_sha256"]["Payloads/kc-wifi.macho"]
+assert all(x in (repo/"tools/verify-kernel.py").read_text(encoding="utf8") for x in boot["payload_sha256"].values())
+assert check["first_fixed_boot"]["awdl_started"] == check["first_fixed_boot"]["awdl_attached"] == 1
 for line in (repo/"evidence/SHA256SUMS").read_text(encoding="utf-8").splitlines():
     checksum, name = line.split("  ",1)
     verify_file(repo/name,checksum)
-print("OK: handoff hashes, 4 entries, launchd, 2 boot records, 11 kernel records / 35 samples")
+print("OK: handoff hashes, 2 menus, 2 kernel profiles, launchd, 2 boot records, 11 kernel records / 35 samples")
 if len(sys.argv) == 2:
     for path, expected in boot["tested_files_sha256"].items():
         verify_file(Path(sys.argv[1])/path, expected)

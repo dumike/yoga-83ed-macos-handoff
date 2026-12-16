@@ -40,7 +40,7 @@
         "args_sha256": "f5ebbdfe6efe17c86cd4df1286964ccca30ce250a619c45f55cac7c28869d65d",
         "args_verified_on_device": true,
         "login_observed": true,
-        "payload": "Payloads/kc-wifi.macho",
+        "payload": "Payloads/kc-b38.macho",
         "login_on_high_window": true
       },
       {
@@ -52,7 +52,7 @@
         "args_sha256": "3c32edf03ce032b7bfff671c06b27dad36a39f74f07f8f35eb73a71707718902",
         "args_verified_on_device": false,
         "login_observed": null,
-        "payload": "Payloads/kc-wifi.macho",
+        "payload": "Payloads/kc-b38.macho",
         "login_on_high_window": null
       },
       {
@@ -62,16 +62,21 @@
         "render": "cpu",
         "login_observed": true,
         "payload": "Payloads/kc-wifi.macho",
-        "login_on_high_window": null
+        "login_on_high_window": null,
+        "arguments": 21,
+        "args_sha256": "6a08fd5a6a515705be89533de8485778f14d6c2e85f3a8ebe88a950ab212b2c1"
       },
       {
-        "id": "macos-b38",
-        "purpose": "fallback_display_only",
-        "hz": 60,
-        "render": "cpu",
+        "id": "macos-prev",
+        "purpose": "previous_native_wifi_fallback",
+        "hz": 90,
+        "render": "native",
+        "arguments": 57,
+        "args_sha256": "f5ebbdfe6efe17c86cd4df1286964ccca30ce250a619c45f55cac7c28869d65d",
+        "args_verified_on_device": true,
         "login_observed": true,
-        "payload": "Payloads/kc-b38.macho",
-        "login_on_high_window": null
+        "payload": "Payloads/kc-wifi.macho",
+        "login_on_high_window": true
       }
     ],
     "boot_next_at_last_readback": null,
@@ -92,8 +97,18 @@
     "tested_files_sha256": {
       "EFI/UniXNU/Y83RAM.efi": "5726952405744711fe54caac9a3a9f385c14b20d6e26f522764642e4e29daa3d",
       "EFI/UniXNU/Drivers/Y83RAM.efi": "ad0e423e63be8728f55573e9ed901df52fac402341db66c670912095bd45181f",
-      "EFI/UniXNU/y83ram.toml": "927898196754826a8edc1bb5a3da8b6e4c15fd06e561fd9c8f19dbb406f3a259"
-    }
+      "EFI/UniXNU/y83ram.toml": "8731a523318f35cef5271996a8cdf518519c186681cd4079c39a029f7688f7a3"
+    },
+    "recovery_menu": {
+      "path": "config/unixnu.toml",
+      "sha256": "214e72c45e9d899ffa432737bb86ce88dcadb86c11ddc702c3698ae5b86b400e",
+      "default_unchanged": true
+    },
+    "payload_sha256": {
+      "Payloads/kc-wifi.macho": "4308e1d3be9d9e48fcb31187ada268f74f946e24db1ebbb5e2fe8b511339a19a",
+      "Payloads/kc-b38.macho": "c7ccc1a70a5918b9de06af98230bf952ad9b8dba39d00d879b1483ce5cc93ecf"
+    },
+    "common_awdl_kernel_for_internal_and_dp": true
   },
   "published_build_executable_sha256": {
     "NativeAdrenoMetalV2": "b6b68fd66835425e81bc14cb420ebd68d3f9c11fe34cea1410510fdd33dadcd6",
@@ -118,13 +133,19 @@
     "CAEnableIOSurfaceCompression": false,
     "color_profile": "sRGB IEC61966-2.1",
     "previous_profile": "Color LCD",
-    "wide_gamut_limited": true
+    "wide_gamut_limited": true,
+    "override_sha256": {
+      "a068": "eb087f20470478ee8340f6045874d366470d9572f2937c0349c4101ce51c974b",
+      "756e6b6e": "1fd9a0ee02f5856a4137787b389c73d0ead09dac6584f577c768515667aa1319"
+    },
+    "author_presets_installed": 9,
+    "author_presets_enumerated_before_restart": 2,
+    "author_presets_enumerated_after_restart": 9
   },
   "local_deltas": [
     "cpu_metal_stride_and_copy",
     "gop_lossless_b38",
     "wifi_infrastructure_role_with_provider_check",
-    "two_cpu_fallback_entries",
     "windowserver_and_global_framebuffer_preferences",
     "user_tap_to_click",
     "hidpi_2x_90hz",
@@ -135,7 +156,12 @@
     "shared_air_cache_sync",
     "launchd_audio_awdl_sensors",
     "sensor_copy_crlf_and_tmd2755_closing_brace",
-    "internal_display_srgb"
+    "internal_display_srgb",
+    "wifi_awdl_airlink_role_with_provider_check",
+    "native_previous_and_cpu_fallbacks",
+    "author_hidpi_override_installed",
+    "awdl_attachment_check",
+    "dp_profile_and_watchdog_wait"
   ],
   "observed": {
     "active_native_gpu": true,
@@ -152,8 +178,8 @@
     "thermalmonitord": "running",
     "powerd": "running",
     "weather_launch": "3 starts without new reports, prior VFX failure not reproduced",
-    "wifi_reassociated": "delayed after login, one disconnect and reconnect",
-    "wifi_delay_resolved": false,
+    "wifi_reassociated": "Auto-join confirmed on the internal 90 Hz AWDL build. Separate reason-34 recurrence still unverified.",
+    "wifi_delay_resolved": true,
     "photos_driver_fixed": false,
     "weather_root_cause_verified": false,
     "awdl_mode": 4,
@@ -164,7 +190,11 @@
     "sensor_errors": 0,
     "shared_air_cache_files": 858,
     "apfs_read_only_check": "7 volumes and container passed after grow",
-    "hardware_video_sample_tests": "H.264/HEVC transcoding, VP9 and tagged AV1 decoding, untagged AV1 sample timed out"
+    "hardware_video_sample_tests": "H.264/HEVC transcoding, VP9 and tagged AV1 decoding, untagged AV1 sample timed out",
+    "awdl_started": 1,
+    "awdl_attached": 1,
+    "first_fixed_join_to_auth_seconds": 0.0569,
+    "first_fixed_join_to_link_seconds": 0.30544
   },
   "not_verified": [
     "cold_boot_from_power_off_on_new_default",
@@ -183,16 +213,17 @@
     "long_term_stability",
     "full_release_kernel_build"
   ],
-  "previous_snapshot": "https://github.com/dumike/yoga-83ed-macos-handoff/blob/f8128af571d51d519773534737adc3ea8f582da8/baseline.json",
-  "notes": "Previous observations are retained unless superseded. Measurements span more than one boot. See dated checks in docs.",
+  "previous_snapshot": "https://github.com/dumike/yoga-83ed-macos-handoff/blob/2220e9192d61a00eafe9ef67eda0acefab8945b5/baseline.json",
+  "notes": "Historical memory and kernel samples were collected before AWDL. See evidence/wireless-display.json for the subsequent tests and their limits.",
   "local_service": {
     "label": "local.yoga83ed.audio-awdl",
     "files_sha256": {
-      "macos/yoga83ed-audio-awdl": "c85bb57ecbaf8fa8b9b522381714b8645d3bd93a1c595603200b9017476f417a",
+      "macos/yoga83ed-audio-awdl": "8e12eb64802d752931f438347f1307090e8351684a29484f12fda3060ed9e5b3",
       "macos/local.yoga83ed.audio-awdl.plist": "cfd4fb8982fb3af5f8476096bb25f148cf06e83198ef4012569a93af94d23ac1"
     },
     "sensors_manifest_sha256": "61bd3feb042e81add1a749c11ef622f7f140b20b182e0f8cd67b4dab4fa935c6",
     "last_exit_code": 0
   },
-  "evidence": "evidence/Yoga-83ED-verification.json"
+  "evidence": "evidence/Yoga-83ED-verification.json",
+  "current_checks": "evidence/wireless-display.json"
 }

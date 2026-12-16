@@ -7,7 +7,7 @@ cd /
 fail() { logger -t yoga83ed-audio-awdl "stopped at $1" || :; exit "$1"; }
 readval() { sysctl -n "debug.x1e_$1" 2>/dev/null; }
 device() { ioreg -rc AppleParavirtDisplay -d1 -lw0; }
-rx() { device | sed -nE 's/.*"X1EBattery" = "up=1 .* rx=([0-9]+).*/\1/p'; }
+rx() { device | sed -nE 's/.*"X1EBattery" = "up=1 .* rx=([0-9]+).*/\1/p' | head -1; }
 battery() {
     old=$(rx)
     case "$old" in ''|*[!0-9]*) return 1;; esac
@@ -75,28 +75,49 @@ sensors_ok() {
 fw=/private/var/firmware/qcom/x1e80100/LENOVO/83ED
 [ "$(id -u)" = 0 ] || fail 2
 [ "$(sysctl -n kern.osversion)" = 26C60 ] && [ "$(sysctl -n hw.model)" = Mac17,11 ] || fail 3
-[ "$(sysctl -n kern.bootargs | shasum -a 256 | cut -d' ' -f1)" = f5ebbdfe6efe17c86cd4df1286964ccca30ce250a619c45f55cac7c28869d65d ] || fail 4
+# Only the two exact 26C60 profiles from the board's menu are supported.
+case "$(sysctl -n kern.bootargs | shasum -a 256 | cut -d' ' -f1)" in
+    f5ebbdfe6efe17c86cd4df1286964ccca30ce250a619c45f55cac7c28869d65d) display=panel ;;
+    3c32edf03ce032b7bfff671c06b27dad36a39f74f07f8f35eb73a71707718902) display=dp ;;
+    *) fail 4 ;;
+esac
 count=0
 until [ -f "$fw/qcadsp8380.mbn" ] && [ -d /Library/Audio/Plug-Ins/HAL/X1EAudio.driver ] &&
-      pgrep -x coreaudiod >/dev/null && [ -n "$(rx)" ] && [ -n "$(readval wifi_awdl_dp_mode)" ]; do
+      pgrep -x coreaudiod >/dev/null && [ -n "$(rx)" ]; do
     count=$((count+1))
     [ "$count" -le 60 ] || fail 5
     sleep 2
 done
 case "$(readval fastrpc_start)" in
     0) ;;
-    1) ready && [ "$(readval wifi_awdl_dp_mode)" = 4 ] && [ -d "$fw/sensors" ] || fail 6 ;;
+    1) ready && [ -d "$fw/sensors" ] || fail 6 ;;
     *) fail 6 ;;
 esac
 [ "$(shasum -a 256 "$fw/adsp_dtbs.elf" | cut -d' ' -f1)" = 5556fa684f96b203c330ba0bc2daddedeb5c358ff423b3d190e74ddfcde8b9ad ] || fail 7
 [ "$(shasum -a 256 "$fw/qcadsp8380.mbn" | cut -d' ' -f1)" = 0497f837f1d3b1788cbdb1fad665eea1e42fd5ad3a41fabffd421e5df7b9a1fc ] || fail 8
+# x1e-display-ready.sh owns the boot watchdog. Never disarm it here.
+guards_clear() {
+    for guard in boot_wdog hb_wdog hw_wdog; do
+        [ "$(readval "$guard")" = 0 ] || return 1
+    done
+}
+if [ "$display" = dp ]; then
+    tries=0
+    until guards_clear; do
+        [ "$tries" -lt 105 ] || fail 11
+        [ "$(readval boot_wdog)" = 1 ] &&
+            [ "$(readval hb_wdog)" = 0 ] &&
+            [ "$(readval hw_wdog)" = 0 ] || guards_clear || fail 11
+        sleep 2
+        tries=$((tries+1))
+    done
+fi
 if ! ready; then
     [ "$(readval adsp_pas)" = 0 ] && stage 1 || fail 9
-    for guard in boot_wdog hb_wdog hw_wdog; do
-        [ "$(readval "$guard")" = 0 ] || fail 11
-    done
+    guards_clear || fail 11
     battery || fail 12
     stage 1 && [ "$(readval adsp_pas)" = 0 ] || fail 13
+    guards_clear || fail 11
     sysctl -w debug.x1e_adsp_pas=1 >/dev/null || fail 14
     readval adsp_pas_status | grep -q '^st=1 run=0 err=0 class=NONE .*preSlave=6 .*survey_ok dtb=40760B(3) adsp=21592504B(59)' || fail 15
     sysctl -w debug.x1e_adsp_pas=2 >/dev/null || fail 16
@@ -111,25 +132,41 @@ if ! ready; then
     step 40 50 70
     ready && battery || fail 18
 fi
-case "$(readval wifi_awdl_dp_mode)" in
-    4) ;;
-    1)
-        [ "$(readval wifi_awdl_mtu)" = 1500 ] || fail 41
-        ifconfig awdl0 | grep -q 'status: inactive' || fail 42
-        sysctl -w debug.x1e_wifi_awdl_dp_mode=4 >/dev/null || fail 43
-        ;;
-    *) fail 44 ;;
-esac
-[ "$(readval wifi_awdl_dp_mode)" = 4 ] && [ "$(readval wifi_awdl_mtu)" = 1500 ] || fail 45
+# Mode and MTU alone are not proof of an attached AirLink interface.
+awdl_up() {
+    sysctl -b debug.x1e_wifi_awdl_stats 2>/dev/null | tr '\000' '\n' |
+        awk 'NR==1{for(i=1;i<=NF;i++){if($i=="started=1")s=1;if($i=="attached=1")a=1}}END{exit !(s&&a)}'
+}
+check_awdl() {
+    awdl_up || return 47
+    case "$(readval wifi_awdl_dp_mode)" in
+        4) ;;
+        1)
+            [ "$(readval fastrpc_start)" = 0 ] || return 44
+            [ "$(readval wifi_awdl_mtu)" = 1500 ] || return 41
+            ifconfig awdl0 | grep -q 'status: inactive' || return 42
+            sysctl -w debug.x1e_wifi_awdl_dp_mode=4 >/dev/null || return 43
+            ;;
+        *) return 44 ;;
+    esac
+    [ "$(readval wifi_awdl_dp_mode)" = 4 ] && [ "$(readval wifi_awdl_mtu)" = 1500 ] || return 45
+    awdl_up || return 47
+}
+# Keep audio and sensors running on a wireless-only failure, report it to launchd last.
+awdl_result=0
+check_awdl || awdl_result=$?
+if [ "$awdl_result" -ne 0 ]; then
+    logger -t yoga83ed-audio-awdl "AWDL check $awdl_result, continuing with sensors" || :
+fi
 ready || fail 46
 # Audio and AWDL remain available even when the sensor folder is absent.
-if [ ! -e "$fw/sensors" ] && [ ! -L "$fw/sensors" ]; then exit 0; fi
+if [ ! -e "$fw/sensors" ] && [ ! -L "$fw/sensors" ]; then exit "$awdl_result"; fi
 sensorfiles || fail 51
 ready && battery || fail 52
 if [ "$(readval fastrpc_start)" = 1 ]; then
     # A repeat invocation is read-only for an already running listener.
     sensors_ok || fail 53
-    exit 0
+    exit "$awdl_result"
 fi
 [ "$(readval fastrpc_start)" = 0 ] &&
     readval sns_status | grep -q '^act=0 req=0 ' &&
@@ -143,4 +180,4 @@ sysctl -w debug.x1e_sns_probe=1 >/dev/null || fail 57
 sleep 2
 sensors_ok || fail 58
 trap - EXIT
-exit 0
+exit "$awdl_result"

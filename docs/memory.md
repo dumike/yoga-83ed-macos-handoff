@@ -47,6 +47,8 @@
 - mu_basecore 固定提交 `20fa8d2f08786804a45a048d82aa705b1717fa3b`
 - 控制电脑的独立 Ubuntu 24.04 WSL 构建环境，Clang 18.1.3，AARCH64、RELEASE、CLANGPDB。先应用作者的两个 DarwinBoot 补丁并编译基准，再在暂存副本上应用本次差异。基准和试验版均通过编译。新编基准与机器原有 EFI 的散列不同，原机的完整工具链记录不详。
 
+以下为内存测试当时的记录。菜单后续已更新，恢复前请看[现用版本和回退方式](wireless-display.md)。
+
 | 独立文件 | SHA‑256 |
 |---|---|
 | `EFI/UniXNU/Y83RAM.efi` | `5726952405744711fe54caac9a3a9f385c14b20d6e26f522764642e4e29daa3d` |

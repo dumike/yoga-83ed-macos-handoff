@@ -6,7 +6,7 @@
 
 从仓库根目录运行 `python3 tools/verify.py`，用 Python 3.11 或更新版本检查菜单、开机任务与证据文件。该命令不会连接设备、加载驱动或生成 EFI。对照旧版本可执行 `git diff f8128af HEAD -- baseline.json docs`。修改前先保留已通过校验的提交。
 
-这次部署的两个 EFI、内核集合、TrustCache、设备树、固件、GPU 附件和磁盘备份没有上传。本仓库只重建三份新增文件。原有的其他 19 份文件仍在 Yoga，独立引导也需要它们。
+这次部署的两个 EFI、内核集合、TrustCache、设备树、固件、GPU 附件和磁盘备份没有上传。引导构建脚本只重建表内三份文件，内核、配套文件和其他引导内容需使用自己的副本。
 
 ## 从源码重建
 
@@ -37,7 +37,7 @@ python3 tools/verify.py "$build_dir/out"
 | `EFI/UniXNU/Drivers/Y83RAM.efi` | DarwinBoot 驱动，尝试高地址分配 |
 | `EFI/UniXNU/y83ram.toml` | 实机菜单，默认启动内屏原生 GPU |
 
-两个同名的 EFI 不能调换。菜单首行是从上游保留的模板注释，独立菜单文件名以本表为准。标题仍含 one boot，这只是显示文字。固件实际已设为长期首选。改动默认启动参数会改变参数摘要，开机任务有对应的机型、构建号及启动参数检查。
+两个同名的 EFI 不能调换。32 GiB 主菜单与 8 GiB 回退菜单的驱动路径不同。详见[内核与入口对照](wireless-display.md)。改动默认启动参数会改变参数摘要，开机任务有对应的机型、构建号及启动参数检查。
 
 ## 可选回归测试
 
@@ -46,7 +46,7 @@ python3 -m venv .venv
 .venv/bin/python -m pip install unicorn==2.1.4 capstone==5.0.9
 .venv/bin/python tools/emulate.py "$build_dir/out/EFI/UniXNU/Drivers/Y83RAM.efi"
 python3 tools/check36.py "$build_dir/board"
-.venv/bin/python tools/verify-kernel.py "$build_dir/board" /path/to/private/kc-wifi.macho
+.venv/bin/python tools/verify-kernel.py "$build_dir/board" /path/to/private/kc-b38.macho
 ```
 
 - [模拟测试](../tools/emulate.py)限定原驱动散列，覆盖选址和回退的八个分支。驱动改动后需按新代码地址更新测试，不能仅跳过散列检查。[原结果](../evidence/emulation-results.txt)。

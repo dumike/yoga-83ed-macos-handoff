@@ -7,7 +7,11 @@ import capstone as cs
 source=Path(sys.argv[1]).resolve()
 kc=Path(sys.argv[2])
 buf=kc.read_bytes()
-assert hashlib.sha256(buf).hexdigest()=='4308e1d3be9d9e48fcb31187ada268f74f946e24db1ebbb5e2fe8b511339a19a'
+known={'4308e1d3be9d9e48fcb31187ada268f74f946e24db1ebbb5e2fe8b511339a19a':'previous','c7ccc1a70a5918b9de06af98230bf952ad9b8dba39d00d879b1483ce5cc93ecf':'awdl'}
+file_hash=hashlib.sha256(buf).hexdigest()
+if file_hash not in known:
+    raise SystemExit('Unknown kernel SHA-256. Neither recorded input matches.')
+print('Recorded kernel:',known[file_hash])
 def un(fmt,off):return struct.unpack_from('<'+fmt,buf,off)
 def z(b):return b.split(b'\0',1)[0].decode('ascii','replace')
 def cmds(offset):
@@ -133,5 +137,8 @@ assert len(tests)==11
 
 current={'kernel_uuid':k_uuid,'sha256':hashlib.sha256(buf).hexdigest(),'version':'DEVELOPMENT','items':tests}
 ref=json.loads((Path(__file__).resolve().parents[1]/'evidence'/'Yoga-83ED-kernel-evidence.json').read_text(encoding='utf8'))
+assert ref['sha256']=='4308e1d3be9d9e48fcb31187ada268f74f946e24db1ebbb5e2fe8b511339a19a'
+# Only the original hash belongs to the historical measurement. Code samples must match both.
+assert current.pop('sha256')==file_hash
 for field,measured in current.items(): assert ref[field]==measured, field
 print("Kernel matches recorded samples. No claim about unexecuted branches.")
