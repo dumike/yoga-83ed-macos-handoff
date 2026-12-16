@@ -1,46 +1,37 @@
-# Yoga Slim 7x 83ED · macOS 27.3 实机交接
+# Yoga Slim 7x 83ED · macOS 27.3 开发交接
 
-**2026-12-15**　Snapdragon X Elite · 内屏原生 Adreno Metal v59 · 90 Hz · 200% HiDPI
+**2026-12-16 · Snapdragon X Elite 32 GiB · 26C60 · Adreno Metal v59 · 90 Hz · 2 倍 HiDPI**
 
-这台 Yoga 最初在启动日志和黑屏之间反复切换。现在能完成密码登录，Wi-Fi 可自动连接，Safari 能加载网页。使用者实测拖动窗口流畅，触控板单指轻点可选中图标。**下一项验证是关机后从 F12 重新进入同一桌面。** 最后一次缩放调整后尚未做这次验证。
+Yoga 已在未指定一次性启动项的情况下自动进入 macOS。当前首选项仍显示 `Yoga 83ED RAM trial`，其次是 Windows Boot Manager、原版 UniXNU 8 GiB 回退。下一项优先排查 **Wi‑Fi 加入网络后等待约 76–78 秒才开始认证**。
 
-本仓库记录一台机器上的修复和复测方法。安装依据是 [sqlsec/Snapdragon-Hackintosh 的固定提交](https://github.com/sqlsec/Snapdragon-Hackintosh/tree/3563c007c6de461a9c6899f8e0ffe091dbd8e971)。GPU、音频、视频的[编译记录](https://github.com/dumike/x1e-metal-build/actions/runs/49503837906)单独保存在构建仓库。
+## 换电脑接着做
 
-| 接手目标 | 从这里开始 |
+```sh
+git clone https://github.com/dumike/yoga-83ed-macos-handoff.git
+cd yoga-83ed-macos-handoff
+python3 tools/verify.py
+```
+
+校验使用 Python 3.11 或更新版本及标准库，在 Windows 也可用 `py -3.13 tools/verify.py`。拉取、校验、修改源码均无需连接 Yoga。已克隆这个仓库的电脑可以在干净的 main 分支执行 `git pull --ff-only`。
+
+| 开发任务 | 可编辑文件与记录 |
 | --- | --- |
-| 对比原项目和本机改动，了解每一步的原因 | [修复过程与差异](docs/changes.md) |
-| 检查运行中的系统，核对启动参数、缩放和组件 | [只读核验](docs/checks.md) |
-| 安排修复先后顺序，了解通过条件和回退办法 | [下一轮任务](docs/next.md) |
-| 让另一位开发者或 AI 比较两个时间点 | [结构化基线](baseline.json) |
+| 重建独立引导程序 | [构建步骤](docs/development.md) · [DarwinBoot 选址补丁](patches/y83-high.patch) · [UniXNU 配置路径补丁](patches/y83-menu.patch) · [菜单](config/y83ram.toml) |
+| 核实内存和扩容 | [内存接管原理](docs/memory.md) · [磁盘与其他改动](docs/updates.md) · [两轮启动数据](evidence/Yoga-83ED-verification.json) |
+| 调整开机初始化 | [音频、AWDL、传感器脚本](macos/yoga83ed-audio-awdl) · [LaunchDaemon](macos/local.yoga83ed.audio-awdl.plist) · [传感器副本处理](tools/sensor-copy.py) |
+| 排查网络、应用和显示 | [下一轮任务](docs/next.md) · [筛选 Wi‑Fi 时间线](tools/wifi-timeline.sh) · [照片与内屏色彩配置](docs/photos.md) |
+| 核对内核 | [11 项核查说明](docs/kernel.md) · [35 组代码样本摘要](evidence/Yoga-83ED-kernel-evidence.json) · [本地验证脚本](tools/verify-kernel.py) |
+| 了解前后差异 | [当前基线](baseline.json) · [第一轮修复](docs/changes.md) · [第二轮修改](docs/updates.md) · [实机只读核验](docs/checks.md) |
 
-## 下次启动
+## 已确认的实机状态
 
-1. 开机时按 **F12**，必要时按 **Fn + F12**，在固件菜单选择 **UniXNU (macOS)**。
-2. UniXNU 菜单默认选择第一项，等待 8 秒或按回车。日常用内屏时选这一项。
-3. 登录后先看图标大小，再核对网络和 Safari。若出现持续黑屏或无法进入桌面，可在下一次进菜单时选择第三项。
+- **内存**　保留 8 GiB 启动窗口并移到高地址，现有内核额外接管 5,766,656 页。装机读数为 32 GiB，系统可用 29.998 GiB。一次性启动与永久默认启动各完成 9 GiB 逐块读写，交换用量为零。
+- **启动和磁盘**　默认菜单首项为内屏原生 GPU，倒计时 8 秒。第二项外屏，第三、四项分别是联网 CPU 和早期显示回退。原版菜单另由固件 F12 进入。APFS 已从 48 GiB 扩至 914.03 GB。临时扩容项和失败的直接 30 GiB 项均已撤下。
+- **显示与应用**　内屏采用 sRGB，照片 4 次未新增崩溃，代价是限制广色域。天气 3 次未复现渲染目标分配异常，根因待查。
+- **外设**　自动初始化后音频阶段 70、AWDL 模式 4、传感器响应 11/11。未完成隔空投送实传、蓝牙配对、外屏热插拔、长时间睡眠和续航测试。
 
-| 顺序 | UniXNU 菜单名称 | 实机情况 |
-| --- | --- | --- |
-| 1 | macOS 27 (90 Hz, native GPU) | 内屏。已登录，原生 GPU、Wi-Fi、Safari 和轻点通过 |
-| 2 | macOS 27 (90 Hz, native GPU, USB-C displays) | 按作者参数保留。外接屏待测 |
-| 3 | macOS 27 (Yoga Wi-Fi, CPU 60 Hz) | 联网回退。已登录并联网，软件渲染慢，Safari 可能退出 |
-| 4 | macOS 27 (Yoga display test, CPU 60 Hz) | 早期显示回退。曾进入桌面，无线绑定存在已知问题 |
+## 来源与范围
 
-[作者的部署步骤](https://github.com/sqlsec/Snapdragon-Hackintosh/blob/3563c007c6de461a9c6899f8e0ffe091dbd8e971/docs/zh-CN/install.md#L219-L231)使用一次性启动。固件长期启动顺序保持原样，拔掉启动 U 盘后直接开机可能先进入 Windows。上表中的默认项仅在进入 UniXNU 后生效。若固件列表找不到该项，先看[启动排错](docs/next.md#boot)。
+基础版本为 [sqlsec/Snapdragon-Hackintosh @ 3563c00](https://github.com/sqlsec/Snapdragon-Hackintosh/tree/3563c007c6de461a9c6899f8e0ffe091dbd8e971)。[图形、音频和视频构建记录](https://github.com/dumike/x1e-metal-build/actions/runs/49503837906)保留在原构建仓库。本次高地址引导与开机脚本是这台机器的独立改动。已向上游反馈 [内存 #4](https://github.com/sqlsec/Snapdragon-Hackintosh/issues/4#issuecomment-7742640269)、[照片 #5](https://github.com/sqlsec/Snapdragon-Hackintosh/issues/5) 和 [Wi‑Fi #6](https://github.com/sqlsec/Snapdragon-Hackintosh/issues/6)。
 
-## 已验证到哪一步
-
-| 部分 | 已观察到 | 仍需确认 |
-| --- | --- | --- |
-| 桌面和显示 | 2944 × 1840 物理像素，1472 × 920 逻辑尺寸，2 倍缩放，90 Hz。系统和用户显示配置均已写入并回读 | 冷启动后是否仍为 2 倍，持续帧率尚未测量 |
-| 网络和浏览器 | 自动关联、默认路由和 HTTPS 成功。Safari、WebKit 图形进程正常，使用者确认页面可见 | 睡眠唤醒后的重连和较长时间浏览 |
-| 发热 | 停用单个高占用统计服务后，空闲最高温度传感器多次读数约 50–59°C | 同负载的持续功耗、温度和续航 |
-| 照片 | 单独复现扩展范围像素格式异常 | 应用仍会在启动时退出。优先限制在应用内排查 |
-| 蓝牙、声音、视频 | 蓝牙控制器开启，音频设备被识别，视频辅助服务已注册 | 实际配对、播放、录音和硬件编解码 |
-| 内存和存储 | Linux 约 32 GB，macOS 可见 8 GiB。APFS 容器约 48 GiB | 更大的可用内存窗口和磁盘扩容均未实施 |
-
-## 交接约定
-
-先对固定版本做只读比较，再检查上游后续更新。报告每项差异的证据、影响、回退点和复测结果。区分已经实测的结果、源码推断和下一步计划。保留能登录并联网的回退项。
-
-本仓库只公开技术记录和公开组件的版本校验值。系统镜像、内核副本、固件、EFI 备份、账户和网络信息、密钥、原始日志与个人文件均留在本地。请勿在公开 issue 中粘贴完整诊断信息。
+[12 月 15 日最初的交接快照](https://github.com/dumike/yoga-83ed-macos-handoff/tree/f8128af571d51d519773534737adc3ea8f582da8)可用于对照。此仓库公开源码差异、配置与技术记录。系统镜像、内核集合、固件、实际 EFI 文件、密钥、账户、网络标识、整份日志及个人数据留在本地。不要把构建输出直接覆盖到另一台电脑的启动分区。

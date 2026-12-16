@@ -1,0 +1,146 @@
+#!/bin/sh
+# Local wrapper for the stock 83ED driver controls. Run once per macOS boot.
+set -eu
+export PATH=/usr/bin:/bin:/usr/sbin:/sbin LC_ALL=C
+umask 077
+cd /
+fail() { logger -t yoga83ed-audio-awdl "stopped at $1" || :; exit "$1"; }
+readval() { sysctl -n "debug.x1e_$1" 2>/dev/null; }
+device() { ioreg -rc AppleParavirtDisplay -d1 -lw0; }
+rx() { device | sed -nE 's/.*"X1EBattery" = "up=1 .* rx=([0-9]+).*/\1/p'; }
+battery() {
+    old=$(rx)
+    case "$old" in ''|*[!0-9]*) return 1;; esac
+    for i in 1 2 3 4 5 6; do
+        sleep 2
+        next=$(rx)
+        case "$next" in ''|*[!0-9]*) return 1;; esac
+        if [ "$next" -gt "$old" ]; then return 0; fi
+    done
+    return 1
+}
+stage() { readval audio_status | grep -q "^mode=1 st=$1 err=0 "; }
+apm() { device | grep -Eq '"X1EAudioApmProbe" = "up=1 sent=1 rx=[1-9][0-9]* '; }
+dsp() { readval adsp_pas_status | grep -q '^st=12 run=0 err=0 class=OK '; }
+ready() {
+    dsp && stage 70 && apm &&
+    readval audio_status | grep -Eq 'spk\(ok=1,.*mic\(ok=1,.*periodErr=0( |$)'
+}
+step() {
+    dsp && apm && stage "$2" || fail "$1"
+    sysctl -w "debug.x1e_audio_ctrl=$1" >/dev/null || fail "$1"
+    for i in 1 2 3 4 5 6 7 8 9 10; do
+        sleep 1
+        if stage "$3"; then return 0; fi
+    done
+    fail "$1"
+}
+# Verify the local copies byte for byte before enabling the sensor listener.
+sensorfiles() (
+    [ ! -L "$fw/sensors" ] && [ "$(stat -f '%u:%g:%Lp' "$fw/sensors")" = 0:0:755 ] || exit 1
+    cd "$fw/sensors" || exit 1
+    /usr/bin/perl -MDigest::SHA=sha256_hex -e '
+        use strict; use warnings;
+        opendir(my $dir,".") or die;
+        my @names=sort grep{!/^\.{1,2}$/}readdir $dir;
+        die unless @names==62;
+        my $manifest="";
+        for my $n (@names) {
+            die unless $n=~/^[A-Za-z0-9_-]+(?:\.json|\.lst)?$/ && -f $n && ! -l $n;
+            my @st=stat($n);
+            die unless $st[4]==0 && $st[5]==0 && ($st[2]&07777)==0644 &&
+                       $st[3]==1 && $st[7]<=11521;
+            open my $fh,"<:raw",$n or die;
+            local $/; my $bytes=<$fh>;
+            $manifest.=sha256_hex($bytes)."  $n\n";
+        }
+        die unless sha256_hex($manifest) eq "61bd3feb042e81add1a749c11ef622f7f140b20b182e0f8cd67b4dab4fa935c6";
+    '
+)
+listener() {
+    readval fastrpc_status | grep -Eq '^st=5 run=1 open=1 smmu=1 .* calls=[1-9][0-9]* ok=[1-9][0-9]* miss=[0-3] wr=[1-9][0-9]* ram=[1-9][0-9]* err=0 '
+}
+light_count() {
+    readval als_status | sed -nE 's/^up=1 src=tcs3701_hw reports=([1-9][0-9]*) .*/\1/p'
+}
+sensors_ok() {
+    listener && ready && readval sns_status |
+        grep -Eq '^act=1 req=11 respOk=11 respErr=0 .* color=1 .* reg=1 alsEv=[1-9][0-9]* .*cname="tcs3408" ' || return 1
+    count1=$(light_count)
+    [ -n "$count1" ] || return 1
+    sleep 6
+    count2=$(light_count)
+    [ -n "$count2" ] && [ "$count2" -gt "$count1" ] && listener && ready && battery
+}
+fw=/private/var/firmware/qcom/x1e80100/LENOVO/83ED
+[ "$(id -u)" = 0 ] || fail 2
+[ "$(sysctl -n kern.osversion)" = 26C60 ] && [ "$(sysctl -n hw.model)" = Mac17,11 ] || fail 3
+[ "$(sysctl -n kern.bootargs | shasum -a 256 | cut -d' ' -f1)" = f5ebbdfe6efe17c86cd4df1286964ccca30ce250a619c45f55cac7c28869d65d ] || fail 4
+count=0
+until [ -f "$fw/qcadsp8380.mbn" ] && [ -d /Library/Audio/Plug-Ins/HAL/X1EAudio.driver ] &&
+      pgrep -x coreaudiod >/dev/null && [ -n "$(rx)" ] && [ -n "$(readval wifi_awdl_dp_mode)" ]; do
+    count=$((count+1))
+    [ "$count" -le 60 ] || fail 5
+    sleep 2
+done
+case "$(readval fastrpc_start)" in
+    0) ;;
+    1) ready && [ "$(readval wifi_awdl_dp_mode)" = 4 ] && [ -d "$fw/sensors" ] || fail 6 ;;
+    *) fail 6 ;;
+esac
+[ "$(shasum -a 256 "$fw/adsp_dtbs.elf" | cut -d' ' -f1)" = 5556fa684f96b203c330ba0bc2daddedeb5c358ff423b3d190e74ddfcde8b9ad ] || fail 7
+[ "$(shasum -a 256 "$fw/qcadsp8380.mbn" | cut -d' ' -f1)" = 0497f837f1d3b1788cbdb1fad665eea1e42fd5ad3a41fabffd421e5df7b9a1fc ] || fail 8
+if ! ready; then
+    [ "$(readval adsp_pas)" = 0 ] && stage 1 || fail 9
+    for guard in boot_wdog hb_wdog hw_wdog; do
+        [ "$(readval "$guard")" = 0 ] || fail 11
+    done
+    battery || fail 12
+    stage 1 && [ "$(readval adsp_pas)" = 0 ] || fail 13
+    sysctl -w debug.x1e_adsp_pas=1 >/dev/null || fail 14
+    readval adsp_pas_status | grep -q '^st=1 run=0 err=0 class=NONE .*preSlave=6 .*survey_ok dtb=40760B(3) adsp=21592504B(59)' || fail 15
+    sysctl -w debug.x1e_adsp_pas=2 >/dev/null || fail 16
+    for i in 1 2 3 4 5 6 7 8 9 10; do
+        sleep 1
+        if dsp && apm; then break; fi
+    done
+    dsp && apm && battery || fail 17
+    step 10 1 15
+    step 20 15 35
+    step 30 35 50
+    step 40 50 70
+    ready && battery || fail 18
+fi
+case "$(readval wifi_awdl_dp_mode)" in
+    4) ;;
+    1)
+        [ "$(readval wifi_awdl_mtu)" = 1500 ] || fail 41
+        ifconfig awdl0 | grep -q 'status: inactive' || fail 42
+        sysctl -w debug.x1e_wifi_awdl_dp_mode=4 >/dev/null || fail 43
+        ;;
+    *) fail 44 ;;
+esac
+[ "$(readval wifi_awdl_dp_mode)" = 4 ] && [ "$(readval wifi_awdl_mtu)" = 1500 ] || fail 45
+ready || fail 46
+# Audio and AWDL remain available even when the sensor folder is absent.
+if [ ! -e "$fw/sensors" ] && [ ! -L "$fw/sensors" ]; then exit 0; fi
+sensorfiles || fail 51
+ready && battery || fail 52
+if [ "$(readval fastrpc_start)" = 1 ]; then
+    # A repeat invocation is read-only for an already running listener.
+    sensors_ok || fail 53
+    exit 0
+fi
+[ "$(readval fastrpc_start)" = 0 ] &&
+    readval sns_status | grep -q '^act=0 req=0 ' &&
+    readval als_status | grep -q '^up=1 src=idle reports=0 ' || fail 54
+# Stop only a listener started here if the new sensor checks fail. No retries.
+sysctl -w debug.x1e_fastrpc_start=1 >/dev/null || fail 55
+trap 'sysctl -w debug.x1e_fastrpc_start=0 >/dev/null || :' EXIT
+sleep 11
+listener && ready && battery || fail 56
+sysctl -w debug.x1e_sns_probe=1 >/dev/null || fail 57
+sleep 2
+sensors_ok || fail 58
+trap - EXIT
+exit 0

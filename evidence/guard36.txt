@@ -1,0 +1,7 @@
+before DEVELOPMENT=0 DEBUG=0 expected missing declaration
+before DEVELOPMENT=1 DEBUG=0 PASS
+before DEVELOPMENT=0 DEBUG=1 PASS
+after DEVELOPMENT=0 DEBUG=0 PASS
+after DEVELOPMENT=1 DEBUG=0 PASS
+after DEVELOPMENT=0 DEBUG=1 PASS
+source hunk scope only, sha256 7d6b634d5da60d7bb41f22fbd2d4b7375910e54122d9c3ff20dcdb9ae4ec3014

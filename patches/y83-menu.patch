@@ -1,0 +1,11 @@
+--- a/package/UniXNUPkg/UniXNUPkg.dec
++++ b/package/UniXNUPkg/UniXNUPkg.dec
+@@ -42,7 +42,7 @@
+   gUniXNUPkgTokenSpaceGuid.PcdUniXNUDebugLevel|0x00000040|UINT32|0x00000001
+ 
+   ## Path of the configuration file on every scanned volume.
+-  gUniXNUPkgTokenSpaceGuid.PcdUniXNUConfigPath|L"\\EFI\\UniXNU\\unixnu.toml"|VOID*|0x00000002
++  gUniXNUPkgTokenSpaceGuid.PcdUniXNUConfigPath|L"\\EFI\\UniXNU\\y83ram.toml"|VOID*|0x00000002
+ 
+   ## FV file name (GUID) of the UniXNU application that UniXNUDxe
+   #  registers as a boot option. Defaults to UniXNU.inf's FILE_GUID.

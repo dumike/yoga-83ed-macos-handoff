@@ -1,0 +1,8 @@
+free-bank selected OK
+unordered-adjacent selected OK
+reserved fallback OK
+allocation-failure fallback OK
+gap fallback OK
+wrong-window fallback OK
+other-offset fallback OK
+no-dram fallback OK

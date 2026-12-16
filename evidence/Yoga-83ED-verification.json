@@ -1,0 +1,141 @@
+{
+  "date": "2026-12-16",
+  "timezone": "Asia/Shanghai",
+  "computer": "Yoga 83ED",
+  "system": "macOS 27.3 (26C60)",
+  "boot": {
+    "order": [
+      "0003",
+      "0001",
+      "0002",
+      "0000"
+    ],
+    "boot_next_at_final_efi_readback": null,
+    "macOS_32GiB": "0003",
+    "windows": "0001",
+    "macOS_8GiB": "0002",
+    "windows_boot_tested": false,
+    "default_macOS_confirmed_by_user": true
+  },
+  "kernel": {
+    "uuid": "03CCED73-F76F-3C42-802C-D65F31765F9E",
+    "type": "DEVELOPMENT",
+    "evidence": "Yoga-83ED-kernel-evidence.json",
+    "patches_checked": 11,
+    "samples_checked": 35,
+    "full_release_build_verified": false
+  },
+  "boots": [
+    {
+      "startup": "one-time",
+      "hw_memsize_bytes": 34359738368,
+      "hw_memsize_usable_bytes": 32210157568,
+      "boot_window_base": "0xdffe04000",
+      "boot_window_bytes": 8589934592,
+      "adopted_bytes": 23620222976,
+      "page_bytes": 4096,
+      "adopted_pages": 5766656,
+      "refused_pages": 0,
+      "logical_cpus": 12,
+      "verified_write_read_bytes": 9663676416,
+      "rss_sample_KiB": 9527324,
+      "swap_used_bytes_before_and_after": 0,
+      "swapins": 0,
+      "swapouts": 0,
+      "checks": {
+        "memory": true,
+        "pg": true,
+        "normal": true,
+        "measured": true,
+        "position": true,
+        "args": true,
+        "kernel": true,
+        "adopt": true,
+        "audio": true,
+        "awdl": true,
+        "color": true,
+        "sensors": true,
+        "srgb": true,
+        "test": true
+      }
+    },
+    {
+      "startup": "persistent",
+      "hw_memsize_bytes": 34359738368,
+      "hw_memsize_usable_bytes": 32210157568,
+      "boot_window_base": "0xdffe04000",
+      "boot_window_bytes": 8589934592,
+      "adopted_bytes": 23620222976,
+      "page_bytes": 4096,
+      "adopted_pages": 5766656,
+      "refused_pages": 0,
+      "logical_cpus": 12,
+      "verified_write_read_bytes": 9663676416,
+      "rss_sample_KiB": 9527376,
+      "swap_used_bytes_before_and_after": 0,
+      "swapins": 0,
+      "swapouts": 0,
+      "checks": {
+        "memory": true,
+        "pg": true,
+        "normal": true,
+        "measured": true,
+        "position": true,
+        "args": true,
+        "kernel": true,
+        "adopt": true,
+        "audio": true,
+        "awdl": true,
+        "color": true,
+        "sensors": true,
+        "srgb": true,
+        "test": true
+      }
+    }
+  ],
+  "applications": {
+    "Photos": {
+      "profile": "sRGB IEC61966-2.1",
+      "successful_starts_after_workaround": 4,
+      "ips_before_last_start": 16,
+      "ips_after": 16,
+      "full_hdr_preference": true,
+      "driver_fix": false
+    },
+    "Weather": {
+      "elapsed_at_exit_request_sec": [
+        54,
+        102,
+        137
+      ],
+      "ips_before": 4,
+      "ips_after": 4,
+      "clean_exits": 3,
+      "prior_failure": "VFX TexturePool: Unable to allocate render target",
+      "root_cause_confirmed": false
+    },
+    "diagnostics": {
+      "parsed_exception_reports": 91,
+      "matching_current_boot_uuid": 0,
+      "scope": "System and user DiagnosticReports including Retired, parseable .ips exception records <=14,000,000 bytes"
+    }
+  },
+  "wireless": {
+    "final_boot_seconds": {
+      "matching_network": 100.48,
+      "joining": 101.5,
+      "auth": 178.96,
+      "connected": 179.23,
+      "link_active": 179.25,
+      "disconnect": 307.21,
+      "reconnected": 369.5
+    },
+    "resolved": false
+  },
+  "github": [
+    "https://github.com/sqlsec/Snapdragon-Hackintosh/issues/4#issuecomment-7742640269",
+    "https://github.com/sqlsec/Snapdragon-Hackintosh/issues/5",
+    "https://github.com/sqlsec/Snapdragon-Hackintosh/issues/6"
+  ],
+  "archive_sha256": "1ce505ac4ac31ae0c63b83ba2474a3222ab9c21392ce43a3478d259b829af71e"
+}

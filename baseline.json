@@ -1,13 +1,16 @@
 {
-  "snapshot_date": "2026-12-15",
+  "snapshot_date": "2026-12-16",
   "hardware": "Lenovo Yoga Slim 7x 83ED, Snapdragon X Elite",
   "os": {
     "name": "macOS",
     "version": "27.3",
     "build": "26C60",
-    "visible_memory_gib": 8,
+    "visible_memory_gib": 32,
     "installed_memory_gb_approx": 32,
-    "apfs_container_gib_approx": 48
+    "apfs_container_gib_approx": 851.259,
+    "usable_memory_bytes": 32210157568,
+    "apfs_container_bytes": 914032701440,
+    "kernel_type": "DEVELOPMENT"
   },
   "source": {
     "board": "sqlsec/Snapdragon-Hackintosh",
@@ -16,10 +19,13 @@
     "board_gpu_patch": "v59",
     "mesa_commit": "85fda3b36405bcaea8bffc64aa4f2651dc90770d",
     "workflow": "https://github.com/dumike/x1e-metal-build/blob/8680a70ef1813428cea353f17fe153506aa19f4c/.github/workflows/build.yml",
-    "run": "https://github.com/dumike/x1e-metal-build/actions/runs/49503837906"
+    "run": "https://github.com/dumike/x1e-metal-build/actions/runs/49503837906",
+    "unixnu_commit": "60f73051caf28c05c8833412d10a07d5dab2943e",
+    "darwinboot_commit": "5243c68ec332a227fe3680cd5da6d5a0e127035c",
+    "mu_basecore_commit": "20fa8d2f08786804a45a048d82aa705b1717fa3b"
   },
   "boot": {
-    "firmware_order_changed": false,
+    "firmware_order_changed": true,
     "boot_next_consumed": true,
     "default_in_unixnu": "macos",
     "timeout_seconds": 8,
@@ -34,7 +40,8 @@
         "args_sha256": "f5ebbdfe6efe17c86cd4df1286964ccca30ce250a619c45f55cac7c28869d65d",
         "args_verified_on_device": true,
         "login_observed": true,
-        "payload": "Payloads/kc-wifi.macho"
+        "payload": "Payloads/kc-wifi.macho",
+        "login_on_high_window": true
       },
       {
         "id": "macos-dp",
@@ -45,7 +52,8 @@
         "args_sha256": "3c32edf03ce032b7bfff671c06b27dad36a39f74f07f8f35eb73a71707718902",
         "args_verified_on_device": false,
         "login_observed": null,
-        "payload": "Payloads/kc-wifi.macho"
+        "payload": "Payloads/kc-wifi.macho",
+        "login_on_high_window": null
       },
       {
         "id": "macos-wifi",
@@ -53,7 +61,8 @@
         "hz": 60,
         "render": "cpu",
         "login_observed": true,
-        "payload": "Payloads/kc-wifi.macho"
+        "payload": "Payloads/kc-wifi.macho",
+        "login_on_high_window": null
       },
       {
         "id": "macos-b38",
@@ -61,9 +70,30 @@
         "hz": 60,
         "render": "cpu",
         "login_observed": true,
-        "payload": "Payloads/kc-b38.macho"
+        "payload": "Payloads/kc-b38.macho",
+        "login_on_high_window": null
       }
-    ]
+    ],
+    "boot_next_at_last_readback": null,
+    "default_entry": "Yoga 83ED RAM trial",
+    "firmware_order": [
+      "macOS high window",
+      "Windows Boot Manager",
+      "UniXNU 8 GiB",
+      "USB"
+    ],
+    "boot_window_bytes": 8589934592,
+    "boot_window_base": "0xdffe04000",
+    "adopted_pages": 5766656,
+    "refused_pages": 0,
+    "page_bytes": 4096,
+    "automatic_login_screen_confirmed": true,
+    "menu_config": "config/y83ram.toml",
+    "tested_files_sha256": {
+      "EFI/UniXNU/Y83RAM.efi": "5726952405744711fe54caac9a3a9f385c14b20d6e26f522764642e4e29daa3d",
+      "EFI/UniXNU/Drivers/Y83RAM.efi": "ad0e423e63be8728f55573e9ed901df52fac402341db66c670912095bd45181f",
+      "EFI/UniXNU/y83ram.toml": "927898196754826a8edc1bb5a3da8b6e4c15fd06e561fd9c8f19dbb406f3a259"
+    }
   },
   "published_build_executable_sha256": {
     "NativeAdrenoMetalV2": "b6b68fd66835425e81bc14cb420ebd68d3f9c11fe34cea1410510fdd33dadcd6",
@@ -85,7 +115,10 @@
     "measured_fps": null,
     "CAEnableDeepFramebuffer": false,
     "CAEnableFramebufferCompression": false,
-    "CAEnableIOSurfaceCompression": false
+    "CAEnableIOSurfaceCompression": false,
+    "color_profile": "sRGB IEC61966-2.1",
+    "previous_profile": "Color LCD",
+    "wide_gamut_limited": true
   },
   "local_deltas": [
     "cpu_metal_stride_and_copy",
@@ -95,12 +128,18 @@
     "windowserver_and_global_framebuffer_preferences",
     "user_tap_to_click",
     "hidpi_2x_90hz",
-    "only_PerfPowerServices_disabled_in_thermal_followup"
+    "only_PerfPowerServices_disabled_in_thermal_followup",
+    "separate_8gib_high_window_efi_pair",
+    "macos_first_windows_second",
+    "apfs_grow_completed_once",
+    "shared_air_cache_sync",
+    "launchd_audio_awdl_sensors",
+    "sensor_copy_crlf_and_tmd2755_closing_brace",
+    "internal_display_srgb"
   ],
   "observed": {
     "active_native_gpu": true,
     "login_completed": true,
-    "wifi_reassociated_before_login": true,
     "https_response_code": 200,
     "safari_page_visible": true,
     "window_drag_smooth_by_user": true,
@@ -108,24 +147,52 @@
     "bluetooth_controller_on": true,
     "audio_device_registered": true,
     "video_service_registered": true,
-    "photos_launch": "failed_CAMetalLayerInvalid_unsupported_extended_range_format",
+    "photos_launch": "4 starts without new reports under sRGB",
     "PerfPowerServices": "disabled_unloaded",
     "thermalmonitord": "running",
-    "powerd": "running"
+    "powerd": "running",
+    "weather_launch": "3 starts without new reports, prior VFX failure not reproduced",
+    "wifi_reassociated": "delayed after login, one disconnect and reconnect",
+    "wifi_delay_resolved": false,
+    "photos_driver_fixed": false,
+    "weather_root_cause_verified": false,
+    "awdl_mode": 4,
+    "awdl_mtu": 1500,
+    "audio_stage": 70,
+    "audio_loopback_checks": 6,
+    "sensor_requests_ok": 11,
+    "sensor_errors": 0,
+    "shared_air_cache_files": 858,
+    "apfs_read_only_check": "7 volumes and container passed after grow",
+    "hardware_video_sample_tests": "H.264/HEVC transcoding, VP9 and tagged AV1 decoding, untagged AV1 sample timed out"
   },
   "not_verified": [
-    "cold_boot_after_final_preferences",
-    "f12_entry_after_power_cycle",
-    "hidpi_after_reboot",
-    "photos_after_final_scale_change",
+    "cold_boot_from_power_off_on_new_default",
+    "windows_boot_after_order_change",
+    "other_menu_entries_on_new_loader",
     "external_display",
     "bluetooth_pairing",
-    "audio_playback",
-    "microphone",
-    "hardware_video_workload",
+    "airdrop_file_transfer",
+    "all_microphone_and_speaker_channels",
+    "long_video_playback",
+    "photos_library_editing",
+    "wide_gamut_under_default_color_profile",
+    "all_weather_effects",
     "sleep_resume",
     "battery_runtime",
     "long_term_stability",
-    "full_apfs_health"
-  ]
+    "full_release_kernel_build"
+  ],
+  "previous_snapshot": "https://github.com/dumike/yoga-83ed-macos-handoff/blob/f8128af571d51d519773534737adc3ea8f582da8/baseline.json",
+  "notes": "Previous observations are retained unless superseded. Measurements span more than one boot. See dated checks in docs.",
+  "local_service": {
+    "label": "local.yoga83ed.audio-awdl",
+    "files_sha256": {
+      "macos/yoga83ed-audio-awdl": "c85bb57ecbaf8fa8b9b522381714b8645d3bd93a1c595603200b9017476f417a",
+      "macos/local.yoga83ed.audio-awdl.plist": "cfd4fb8982fb3af5f8476096bb25f148cf06e83198ef4012569a93af94d23ac1"
+    },
+    "sensors_manifest_sha256": "61bd3feb042e81add1a749c11ef622f7f140b20b182e0f8cd67b4dab4fa935c6",
+    "last_exit_code": 0
+  },
+  "evidence": "evidence/Yoga-83ED-verification.json"
 }

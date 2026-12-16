@@ -1,0 +1,225 @@
+{
+  "kernel_uuid": "03cced73-f76f-3c42-802c-d65f31765f9e",
+  "sha256": "4308e1d3be9d9e48fcb31187ada268f74f946e24db1ebbb5e2fe8b511339a19a",
+  "version": "DEVELOPMENT",
+  "evidence": "Targeted instruction and symbol samples, not original build logs or dynamic branch coverage.",
+  "items": {
+    "0005": {
+      "patch": "0005-x1e-4k-small-layout-va-budget.patch",
+      "patch_sha256": "359b6316871b592821e2f6b04cc156fdc0b09a80fe65d81973f069c258b33a75",
+      "code_samples": {
+        "zone_set_map_sizes": {
+          "bytes": 1020,
+          "sha256": "c9e1ab3db6777b86e0f7829f3258f89b2783afdfdeb11b87663f1c45d71e68ab"
+        },
+        "vm_compressor_set_size": {
+          "bytes": 780,
+          "sha256": "dd4c2ebcb08893aa34d4b33a6219ac8302f9690b916d045a84c1e4fab80fa43f"
+        }
+      },
+      "observation": "16 GiB zone VA and 8 GiB limit. Compressor sizing references max_mem and selects minimum."
+    },
+    "0006": {
+      "patch": "0006-x1e-standalone-crypto-fallback-and-console-dedup.patch",
+      "patch_sha256": "24e9caaf4d74d4bcb1709af02e0a7feb171c1be0a59d28e934b25562b60576aa",
+      "code_samples": {
+        "ZN22IOPlatformExpertDevice20generatePlatformUUIDEv": {
+          "bytes": 1088,
+          "sha256": "ab61634a120ceddebaed86608950570bfd8b2746a8b491a0cd34f4f9d0efe39a"
+        },
+        "consdebug_putc": {
+          "bytes": 160,
+          "sha256": "704b64e530a5a130000e1be6c174e49f2851b8fb7aa952c9374af3203a966149"
+        },
+        "consdebug_putc_unbuffered": {
+          "bytes": 160,
+          "sha256": "34f0a19a51006b70c218057423fbcd8c92f5469c94b83c1ed634074d4fbd4687"
+        },
+        "random_cpu_init": {
+          "bytes": 96,
+          "sha256": "bebecd119ad0452f4a10167f54330ba02dc9916f7f9e1f172b7a7e822191a420"
+        }
+      },
+      "observation": "UUID fallback literal plus a conditional path, two console guards and an early random_cpu_init return."
+    },
+    "0007": {
+      "patch": "0007-x1e-corecrypto-rand-sha-fallback.patch",
+      "patch_sha256": "e7a703fd42b0fbd5fa0ac4e9fc2679fa22970fbdd9f3f8b9931d5e9b9f95ef51",
+      "code_samples": {
+        "SHA1Init": {
+          "bytes": 340,
+          "sha256": "efd07b153f1735a263310d02803b39dcde309d28f5887b6090d61f2e0e088a38"
+        },
+        "SHA1Update": {
+          "bytes": 500,
+          "sha256": "edc244ecd93df5631f2a5d9c1f926d77d3a88d6d9b2abb53c42d93469af11cb0"
+        },
+        "SHA1Final": {
+          "bytes": 368,
+          "sha256": "134791460306af2571d87ae93579db1ce976d07fe1e46c2eb7988f79b02e78d1"
+        },
+        "SHA256_Init": {
+          "bytes": 168,
+          "sha256": "b5f9d0d7d9d16ec4d3b8f2b4a25a42d1e475493250b9ecc52409cf366c0fed36"
+        },
+        "SHA256_Update": {
+          "bytes": 300,
+          "sha256": "84fbac0cc337b05abfa9565cfbbebd6f3fd4bddbc966b72699c7c155bb82b2a8"
+        },
+        "SHA256_Final": {
+          "bytes": 56,
+          "sha256": "067ba738bb7c8a9f1ed9442eb7f414a8578eac8e122a81d6365f1050af19ff42"
+        },
+        "SHA384_Init": {
+          "bytes": 168,
+          "sha256": "3b92a5b7b7ef68b05299d0ac4c9b1d90768cb30d7184bc048440c0e2bdf8aa51"
+        },
+        "SHA384_Update": {
+          "bytes": 300,
+          "sha256": "42e0e629460f8fbc4dc445eb301c7cd96f62cea5124ec7728540298372edd30b"
+        },
+        "SHA384_Final": {
+          "bytes": 64,
+          "sha256": "01d5fee8326174267f01c48a6c02f787b25a95e477a8d8a0e310bcc6e0357725"
+        },
+        "SHA512_Init": {
+          "bytes": 168,
+          "sha256": "66f3ad03e2ee54f305937f13bd48a67c19131cd63765f9973e725827410241ab"
+        },
+        "SHA512_Update": {
+          "bytes": 300,
+          "sha256": "3446f3090711987abe22d8bbaf83ad1207862065bf2f8122b00440665dfaaa15"
+        },
+        "SHA512_Final": {
+          "bytes": 64,
+          "sha256": "3752b97bb0627c17a844f29bc0c2e99c9c9afd4c798b2a4bc50289f71eb63522"
+        },
+        "cc_rand_generate": {
+          "bytes": 132,
+          "sha256": "6e2c2f7b7a411b078eecde99b062ef594fcf83b7414eddd163b320ebd3a90c34"
+        },
+        "crypto_random_generate": {
+          "bytes": 40,
+          "sha256": "ea7c32f0f00e8e2577442b5369767c582d5040e5b732132bb34758d39b702949"
+        },
+        "crypto_random_uniform": {
+          "bytes": 124,
+          "sha256": "3b027a9dbc05e0f824d19d9e42fc5483f3a16684a15ca6fc2ae31052c0ff02e8"
+        },
+        "crypto_random_kmem_init": {
+          "bytes": 44,
+          "sha256": "d378e4762548d7c851132815f43bc1bf75219d0fd43e3e090ce6a9d9689928af"
+        },
+        "crypto_random_kmem_ctx_size": {
+          "bytes": 36,
+          "sha256": "9f0b12777739b52c134052950a20706ce9f90e10127b746bd4860443a4ba6eba"
+        }
+      },
+      "observation": "Random and SHA dispatch guards, including read_frandom. No intentional crypto outage."
+    },
+    "0009": {
+      "patch": "0009-x1e-mockfs-n4kroot-for-stage1-ramdisk.patch",
+      "patch_sha256": "a542fe0b272e04c9ff3d3c4e9f0b02af5809f60ba0c43cb005f3a7da5c269553",
+      "code_samples": {
+        "mockfs_mountroot": {
+          "bytes": 840,
+          "sha256": "a54a2e47c8a074cc02480c098172d08a8cf4db2135d8bda049ee254290b7e7a8"
+        }
+      },
+      "observation": "Both required Mach-O magic values reach the accepted branch, adjacent inputs do not."
+    },
+    "0014": {
+      "patch": "0014-x1e-panic-without-region-reaches-reset.patch",
+      "patch_sha256": "ac55a2c3336b61dd00462cd25dbfdb02ac65f6dfeb7f52c6f7767c5e9f80e413",
+      "code_samples": {
+        "SavePanicInfo": {
+          "bytes": 4936,
+          "sha256": "9048754b4414d9bdeec5a523210d52cbdaf08e6882855964250c5b375f3d5500"
+        }
+      },
+      "observation": "Null panic info jumps to the epilogue before offset access. No panic was induced."
+    },
+    "0021": {
+      "patch": "0021-x1e-gop-writecombine.patch",
+      "patch_sha256": "0b60f5327d43b183497b0ee6e7dd75ca3b708428f9aeb49eb9bac164702c3982",
+      "code_samples": {
+        "wimg_to_pte": {
+          "bytes": 344,
+          "sha256": "bd1792235f0d78f3f5f56eadda2fc225a63b1fe20c73a035aa8886172c63effb"
+        }
+      },
+      "observation": "Compiled write-combine test includes the 36 MiB GOP aperture."
+    },
+    "0026": {
+      "patch": "0026-x1e-arm64-user-pac-all-keys-off.patch",
+      "patch_sha256": "a769d63250850a691e772bccfd586789077639a9ac2fc101554cfb4d32b77a0a",
+      "code_samples": {
+        "return_to_user": {
+          "bytes": 76,
+          "sha256": "fa591f0e3d799dde38b330d11f2e579fd405d593c368c502be083038545005bb"
+        }
+      },
+      "observation": "Existing user compatibility path matched. No runtime protection changes were made. Conditional build flags not independently recovered."
+    },
+    "0027": {
+      "patch": "0027-x1e-user-16k-va-alignment.patch",
+      "patch_sha256": "da34cca0b5b4e3ad6850b0dc4e481db0f6137c6bea6683cd81d45394f3449ec9",
+      "code_samples": {
+        "load_machfile": {
+          "bytes": 2476,
+          "sha256": "3a94105687173b9dddce8c0db0e059ab33377f548a3c89fd51c50eb9f48ca4fd"
+        },
+        "parse_machfile": {
+          "bytes": 4596,
+          "sha256": "1e9ec5f941382f2a8b19faf58b1effba6199b54ce01d8f5a02c13638b9f89ff7"
+        },
+        "vm_map_locate_space_anywhere": {
+          "bytes": 1236,
+          "sha256": "b277f73bc72aae2fb7ee2cc7ebf8884425a4197cbafd776420aa3e17075298b2"
+        },
+        "vm_map_store_find_space_random": {
+          "bytes": 456,
+          "sha256": "2563641c818c367e7d54950d7c6dceab14a8698ec31dfa7d0bc1e1a8afbbb93f"
+        }
+      },
+      "observation": "14-bit slide adjustment, mask 0x3fff in image and VM paths and separate random alignment mask."
+    },
+    "0031": {
+      "patch": "0031-x1e-ccidx-cache-geometry.patch",
+      "patch_sha256": "5060b476e80c45ebef83f280477f2a9575363422dc4ff787d1bd4f4770f1dafc",
+      "code_samples": {
+        "do_cacheid": {
+          "bytes": 776,
+          "sha256": "b71301bf39948a7419992fc98c21741f48d2e9d2790da3565889d4abf72fc5ba"
+        }
+      },
+      "observation": "Both cache levels contain CCIDX reads and extended fields."
+    },
+    "0036": {
+      "patch": "0036-x1e-kern-exec-release-compat-and-dedup.patch",
+      "patch_sha256": "7d6b634d5da60d7bb41f22fbd2d4b7375910e54122d9c3ff20dcdb9ae4ec3014",
+      "code_samples": {
+        "load_init_program": {
+          "bytes": 592,
+          "sha256": "8cec4bc2228af3d302b45039268f51a25000a5c28876ad8416b449532b707770"
+        },
+        "process_signature": {
+          "bytes": 1940,
+          "sha256": "ed3606029be984f602d233e7389437e45b70fa35b9fa1662028cb8265792005d"
+        }
+      },
+      "observation": "One copy of the applicable branch in DEVELOPMENT. RELEASE-only declaration cannot be determined from this image."
+    },
+    "0039": {
+      "patch": "0039-x1e-necp-signing-id-without-appid.patch",
+      "patch_sha256": "763b5a00cdba32441ca81dc7365df020087244a646bda36c5e4582d43089f544",
+      "code_samples": {
+        "necp_socket_find_policy_match_with_info_locked": {
+          "bytes": 18116,
+          "sha256": "b02a219bfe5f0d65765eed25c70f30b78569eacc297b24355801a8e4600d7c8c"
+        }
+      },
+      "observation": "Static control flow for the author-specified signing-only condition includes an independent identity lookup and a guard before comparison. No live policy modification."
+    }
+  }
+}
