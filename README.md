@@ -18,7 +18,8 @@ python3 tools/verify.py
 
 | 开发任务 | 可编辑文件与记录 |
 | --- | --- |
-| 核对本次更新 | [两份菜单和无线修复](docs/wireless-display.md) · [模式与外设复查](tools/desktop83.sh) · [脱敏数据](evidence/wireless-display.json) |
+| 排查触控板 | [轻点拖移、拖移锁定和桌面切换](docs/trackpad.md) · [只读检查](tools/trackpad83.sh) |
+| 核对无线和显示 | [两份菜单和无线修复](docs/wireless-display.md) · [模式与外设复查](tools/desktop83.sh) · [脱敏数据](evidence/wireless-display.json) |
 | 重建独立引导程序 | [构建步骤](docs/development.md) · [DarwinBoot 选址补丁](patches/y83-high.patch) · [UniXNU 配置路径补丁](patches/y83-menu.patch) · [菜单](config/y83ram.toml) |
 | 核实内存和扩容 | [内存接管原理](docs/memory.md) · [磁盘与其他改动](docs/updates.md) · [两轮启动数据](evidence/Yoga-83ED-verification.json) |
 | 调整开机初始化 | [音频、AWDL、传感器脚本](macos/yoga83ed-audio-awdl) · [LaunchDaemon](macos/local.yoga83ed.audio-awdl.plist) · [传感器副本处理](tools/sensor-copy.py) |
@@ -31,6 +32,7 @@ python3 tools/verify.py
 - **内存**　保留 8 GiB 启动窗口并移到高地址，现有内核额外接管 5,766,656 页。装机读数为 32 GiB，系统可用 29.998 GiB。一次性启动与永久默认启动各完成 9 GiB 逐块读写，交换用量为零。
 - **启动和磁盘**　默认菜单首项为内屏原生 GPU，倒计时 8 秒。第二项外屏，第三、四项分别是旧版 CPU 60 Hz 和旧版原生内屏 90 Hz 回退。8 GiB 菜单另由固件 F12 进入。APFS 已从 48 GiB 扩至 914.03 GB。临时扩容项和失败的直接 30 GiB 项均已撤下。
 - **显示与应用**　内屏采用 sRGB，照片 4 次未新增崩溃，代价是限制广色域。天气 3 次未复现渲染目标分配异常，根因待查。
+- **触控板**　[单指轻点拖移](docs/trackpad.md)已由使用者实测通过。轻点两下标题栏，第二下不抬手就能移动窗口。保留三指轻扫，拖移锁定关闭。
 - **外设**　自动初始化后音频阶段 70、AWDL 启动和挂接为 1、模式 4、传感器响应 11/11。未完成隔空投送实传、蓝牙配对、外屏热插拔、长时间睡眠和续航测试。
 
 ## 来源与范围

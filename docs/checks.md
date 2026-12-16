@@ -20,6 +20,8 @@ sysctl -n debug.x1e_dpu_90hz
 
 ## 2　复核屏幕和桌面
 
+用当前桌面用户运行 `/bin/bash tools/trackpad83.sh`，分别查看用户偏好和 I²C 设备的 `MultitouchPreferences`。本机轻点拖移通过时 `Clicking=Yes`、`Dragging=Yes`、`DragLock=No`。如果只有一个桌面，先增加一个空间再试三指横扫。详见[手势测试步骤](trackpad.md)。
+
 ```bash
 /usr/bin/osascript -l JavaScript <<'JS'
 ObjC.import("AppKit")

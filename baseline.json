@@ -148,6 +148,7 @@
     "wifi_infrastructure_role_with_provider_check",
     "windowserver_and_global_framebuffer_preferences",
     "user_tap_to_click",
+    "user_tap_to_drag_without_lock",
     "hidpi_2x_90hz",
     "only_PerfPowerServices_disabled_in_thermal_followup",
     "separate_8gib_high_window_efi_pair",
@@ -170,6 +171,16 @@
     "safari_page_visible": true,
     "window_drag_smooth_by_user": true,
     "tap_to_click_by_user": true,
+    "tap_to_drag_by_user": true,
+    "trackpad": {
+      "host_tap_behavior": 2,
+      "live_clicking": true,
+      "live_dragging": true,
+      "live_drag_lock": false,
+      "live_three_finger_drag": false,
+      "three_finger_horizontal_swipe_value": 2,
+      "three_finger_vertical_swipe_value": 2
+    },
     "bluetooth_controller_on": true,
     "audio_device_registered": true,
     "video_service_registered": true,
@@ -197,6 +208,9 @@
     "first_fixed_join_to_link_seconds": 0.30544
   },
   "not_verified": [
+    "tap_to_drag_after_reboot",
+    "drag_lock_enabled",
+    "three_finger_space_switch",
     "cold_boot_from_power_off_on_new_default",
     "windows_boot_after_order_change",
     "other_menu_entries_on_new_loader",
@@ -213,7 +227,7 @@
     "long_term_stability",
     "full_release_kernel_build"
   ],
-  "previous_snapshot": "https://github.com/dumike/yoga-83ed-macos-handoff/blob/2220e9192d61a00eafe9ef67eda0acefab8945b5/baseline.json",
+  "previous_snapshot": "https://github.com/dumike/yoga-83ed-macos-handoff/blob/55fe51392681b2d789c62a1555664463eac0b726/baseline.json",
   "notes": "Historical memory and kernel samples were collected before AWDL. See evidence/wireless-display.json for the subsequent tests and their limits.",
   "local_service": {
     "label": "local.yoga83ed.audio-awdl",
