@@ -65,8 +65,8 @@
     "EFI/UniXNU/y83ram.toml": "3910e6202cae2de94e8ea6fe1f06aed8483e8719c6f5ec5020f00ed07c4ebd15"
   },
   "tested_profile": "legacy",
-  "external_boot_tested": false,
-  "cdsp_inference_tested": false,
+  "external_boot_tested": true,
+  "cdsp_inference_tested": true,
   "validation": {
     "legacy_loaded_checked": 91,
     "usable_bytes": 31941722112,
@@ -81,5 +81,11 @@
     },
     "pixel_total_cases": 21,
     "pixel_reference_run": 49860227237
-  }
+  },
+  "cdsp_inference_scope": "standalone_synthetic_graphs_only",
+  "external_control_boot_tested": false,
+  "external_numeric_checks_all_passed": false,
+  "internal_default_profile": "legacy",
+  "external_evidence": "evidence/26c60-trial.json",
+  "external_final_state": "ejected_by_diskutil_both_volumes_unmounted"
 }

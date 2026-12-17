@@ -1,10 +1,18 @@
 # Yoga Slim 7x 83ED · macOS 27.3 开发交接
 
-**2026-12-17 更新。** 第一台正在运行 [b7eb8dd](https://github.com/sqlsec/Snapdragon-Hackintosh/tree/b7eb8dd7dd46efda09a0c7af4ad4fec116ba17b6) 的默认 legacy 组合，保留本机 Wi-Fi、全高屏、照片和天气修复。27.3 实验内核与对照组在外接盘上，均未实机启动。先读[本轮交接与未完成项](docs/2026-12-17.md)和[当前文件摘要](evidence/b7eb8dd.json)。
+**2026-12-17 上午，外接 26C60 已实机启动。内置默认仍为 b7eb8dd 全高版。** 两套引导使用同一个 26C60 系统盘。关机后直接按电源会进入内置版，Wi-Fi、无药丸、照片和天气修复保留。512 GB 外接盘已正常推出。Windows 仍是固件第二项。
 
-内置菜单第 1 项为全高 b7eb8dd，第 2 项为旧全高回退。未继续叠加 0034，也不要将早期固定地址内存补丁叠加到新版。固件默认顺序保留 macOS、Windows、旧内存回退。外接盘第 4 项的编号仅适用于本轮第一台电脑的专用菜单，其他菜单不可照编号操作。
+**换维护电脑先读 [本次验收和下一步](docs/26c60-trial.md)** · [三轮 NPU 数据](evidence/26c60-trial.json) · [精度问题复现](docs/26c60-npu-repro.md) · [两套引导的文件摘要](evidence/b7eb8dd.json)
 
-用 Python 3.11 或更高版本运行 `python3 tools/verify-b7eb8dd.py` 复核新记录。可选参数见[说明](docs/2026-12-17.md)。旧核验脚本和 `config/panel34/` 保留，用于复查旧版。
+| 区别 | 内置默认 | 外接试验 |
+|---|---|---|
+| Darwin / KPI | 25.5.0 / 27.2.0 | 27.3.0 / 27.3.0 |
+| 已匹配加载项 | 91 | 92，含 CdspNpu |
+| 启动菜单 | 首项 Full height - b7eb8dd | 仅在 Yoga 83ED USB - 32 GiB 中选第 4 项 26C60 - 27.3 - Full height + NPU |
+
+**内置第 4 项是旧的 subtype 1986，会重新出现药丸。** 外接第 4 项已验收，无需为了确认版本而重复试启动。NPU 的 FP16 图测试有输出，W8A8 与 Q4 转 FP16 精度检查未通过。未安装系统级替代服务。下一步是内置迁移，需用 Ubuntu Live，重启前先通知机主。
+
+在签出目录用 Python 3.11+ 运行 `python3 tools/verify-b7eb8dd.py` 核对记录。带私有副本的用法见[验收记录](docs/26c60-trial.md#核对两套文件)。[当日早先的构建和回退记录](docs/2026-12-17.md)仍保留。不要把旧 0034 叠加到这套构建。
 
 ---
 

@@ -24,7 +24,25 @@ def sha(raw):
 
 
 check(data["source"]["board"].startswith("b7eb8dd"), "board")
-check(data["tested_profile"] == "legacy" and not data["external_boot_tested"], "boot status")
+check(data["internal_default_profile"] == data["tested_profile"] == "legacy", "internal profile")
+trial = json.loads((repo / "evidence/26c60-trial.json").read_text(encoding="utf-8"))
+ext = trial["external"]
+check(trial["board"] == data["source"]["board"], "trial source")
+check(data["external_boot_tested"] and ext["booted"] and not ext["control_booted"], "trial status")
+check(not trial["internal"]["changed_during_trial"], "internal unchanged")
+check(ext["darwin"] == ext["kpi"] == "27.3.0", "trial profile")
+check(ext["offline_static_samples"] == data["static_samples"], "same sample set")
+check(ext["kc"] == data["external"]["EFI/UniXNU/" + ext["path"]], "trial KC")
+loaded = trial["loaded"]
+check(loaded["KPI"] + loaded["Apple"] + len(loaded["board"]) == loaded["total"] == 92, "loaded count")
+check("com.x1e.driver.CdspNpu" in loaded["board"], "CdspNpu loaded")
+npu = trial["npu"]
+check(npu["standalone"] and not npu["apple_service_replaced"], "standalone scope")
+runs = npu["runs"]
+check(len(runs) == 3 and all(x["exit_code"] == x["stress_failures"] == 0 for x in runs), "three runs")
+check(sum(x["stress_calls"] for x in runs) == 1500, "HMX stress count")
+check(not npu["numerical_checks_all_passed"] and not data["external_numeric_checks_all_passed"]
+      and all(x["w8a8_max"] > 0.05 and x["pack_q4_max"] > 0 for x in runs), "known deviations recorded")
 check(data["default_series_count"] == 42 and not data["extra_0034"], "series")
 samples = data["static_samples"]
 check(len(samples) == 11 and sum(samples.values()) == 35, "recorded sample counts")
@@ -65,6 +83,12 @@ for group, prefixes, extra in (
             check(hashlib.file_digest(fp, "sha256").hexdigest() == digest, rel)
     cfg = tomllib.loads((directory / extra[1]).read_text(encoding="utf-8"))
     check(cfg["driver"][0]["path"] == "Drivers/Y83B7.efi", group + " driver")
+    profile = trial[group]
+    check(cfg["boot"]["default"] == profile["menu_default_id"], group + " menu default")
+    if group == "external":
+        check(cfg["entry"][ext["entry_number"] - 1]["id"] == ext["entry_id"], "USB trial entry")
+        files = [rel for rel in required if rel.startswith(base + ext["path"])]
+        check(sum((directory / rel).stat().st_size for rel in files) == ext["bundle_bytes"], "bundle size")
     first = 0 if group == "internal" else 3
     for index, name in enumerate(prefixes, first):
         item = cfg["entry"][index]
@@ -73,4 +97,5 @@ for group, prefixes, extra in (
         check(cmd.endswith(" y83-panel=2") and "x1e-camera=3" in cmd.split(), "opt-in flags")
         check(sha((cmd.removesuffix(" y83-panel=2") + "\n").encode()) == au["active_args_sha256_with_lf"], "args")
     print(f"OK {group}: {len(record)} selected files in private copy")
-print("OK manifest, patches and recorded counts. This does not test a running kernel or NPU.")
+print("OK historical evidence and manifests. The external trial recorded W8A8 and Q4 conversion errors.")
+print("Internal default stayed legacy. No running kernel or NPU was tested by this script.")
