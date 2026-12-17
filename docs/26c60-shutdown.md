@@ -2,7 +2,7 @@
 
 2026 年 12 月 17 日，macOS 27.3，构建号 26C60。以下时间为上海时间。
 
-**本次实测通过。** 第一台使用内置默认项进入桌面，随后通过苹果菜单关机，机主看到电源灯熄灭，未再自动开机。保持关机即可。下次正常开机优先[检查启动脚本和上次卸载记录](#follow-up)。
+**本次实测通过。** 第一台使用内置默认项进入桌面，随后通过苹果菜单关机，机主看到电源灯熄灭，未再自动开机。随后已开机并[修复音频和环境光任务](26c60-audio.md)。[关机后的复查](#follow-up)保留尚未确认的项目。
 
 [当前菜单](../config/26c60-shutdown/y83top.toml) · [脱敏验收和文件差异](../evidence/26c60-shutdown.json) · [离线校验器](../tools/verify-shutdown.py) · [接手顺序](next.md)
 
@@ -56,22 +56,14 @@ UniXNU 菜单现在默认进入 macOS 27.3，第二项可回到之前验证过�
 关机验证时，保存工作，保持开盖，供电和外设保持不变，使用苹果菜单关机。等待电源指示灯熄灭，观察约两分钟。若再出现联想标志，在回到 macOS 前用 F12 进入试用 Ubuntu，读取同一轮日志。若仍停在相同位置，应继续查找卸载时具体的等待点，避免盲目增加超时或对仍在写入的卷强行断电。
 
 <a id="follow-up"></a>
-## 下一次自然开机的两项只读核对
+## 关机后的复查
 
-1. **查音频和传感器初始化。** [本机启动脚本](../macos/yoga83ed-audio-awdl)会核对完整启动参数。按[上一次验证的补丁](../patches/b7eb8dd-audio-allowlist.patch)还原出的脚本摘要以 `33131611` 开头。新的参数摘要由 `f4260a6f…` 变为 `990c52ca…`，旧脚本在离线分支测试中对后者返回 4。更换超时前音频曾达到阶段 70、错误 0。新配置下尚未读取实际退出码或测试声音，不能沿用那个结论。
-2. **查本次关机后的 APFS 记录。** 16:03 看到的是旧设置强制复位后的记录。下次启动只看新一轮日志，核对卷和时序。日志不可访问或没有匹配行时，记录为证据不足。
+1. **音频与环境光已修复。** 本次关机后的开机证实旧脚本退出码为 4。当天在 macOS 备份、安装并回读了单行补丁，运行原任务后退出码为 0。见[修复证据、边界和下次自动启动检查](26c60-audio.md)。无需再打同一补丁。
+2. **APFS 卸载仍待更多证据。** 16:03 的提示属于旧设置强制复位。随后一次正常开机检索中，`unclean unmount` 和一般 APFS 内核日志查询都只返回表头。无法据此确认干净卸载，也没有定位到延迟原因。下次自然启动可结合实际可见的同轮内核记录复查。
 
 ```sh
-sysctl -n kern.bootargs | shasum -a 256
-shasum -a 256 /usr/local/libexec/yoga83ed-audio-awdl
-launchctl print system/local.yoga83ed.audio-awdl | grep -E 'state =|last exit code'
-sysctl -n debug.x1e_audio_status
-sysctl -n debug.x1e_sns_status
-sysctl -n debug.x1e_als_status
 /usr/bin/log show --last boot --style compact --predicate 'process == "kernel" AND eventMessage CONTAINS[c] "unclean unmount"'
 ```
-
-只在本人设备查看输出。先看任务是否仍在运行。若已退出且代码为 4，先核对脚本、启动参数和当前内核，再决定是否应用[单行候选补丁](../patches/26c60-shutdown-audio.patch)。该补丁以已包含 `b7eb8dd-audio-allowlist.patch` 的脚本为基准，仅增加新内屏配置的精确摘要。保留旧主项、回退、DP 和未知参数拒绝逻辑。**仅已离线验证，未在 Yoga 安装。** 两次补丁在临时副本上按顺序应用，保留 LF，完成语法检查，分别验证五条摘要路径。未启动实际服务。若实机基线不同，应先对照差异。后续安装需备份现有脚本，复核权限、服务状态、低音量播放与光线计数增量。
 
 ## 从维护电脑复查
 

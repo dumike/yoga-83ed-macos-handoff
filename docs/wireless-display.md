@@ -1,6 +1,6 @@
 # 无线、显示和启动任务复测
 
-> 历史快照 · 保留早期做法和当时读数。当前引导、P3、缩放与验收请先看[12 月 16 日晚交接](2026-12-16.md)和[现役菜单](../config/panel34/)。
+> 历史快照。当前配置见[交接首页](../README.md)。音频脚本已更新，参阅[实机记录](26c60-audio.md)和[第二台安装步骤](second-83ed.md#audio)。勿把下文的早期基线直接装到新菜单。
 
 2026 年 12 月 16 日，Yoga Slim 7x 83ED，macOS 27.3（26C60）。本页更新 [2220e91 交接快照](https://github.com/dumike/yoga-83ed-macos-handoff/tree/2220e9192d61a00eafe9ef67eda0acefab8945b5)。[本轮脱敏数据](../evidence/wireless-display.json) 保留了两次修复之间的边界。
 

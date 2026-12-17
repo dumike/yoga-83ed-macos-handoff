@@ -6,24 +6,44 @@ export LC_ALL=C PATH=/usr/bin:/bin:/usr/sbin:/sbin
 set -u
 val() { sysctl -n "$1" 2>/dev/null || printf 'unknown'; }
 printf 'macOS build %s   CPU %s   memory bytes %s\n' "$(val kern.osversion)" "$(val hw.ncpu)" "$(val hw.memsize)"
-args=$(val kern.bootargs)
-digest=$(printf '%s\n' "$args"| shasum -a 256 | cut -d' ' -f1)
+check_only=0
+helper=/usr/local/libexec/yoga83ed-audio-awdl
+if [ "$#" -ne 0 ]; then
+    if [ "$#" -ne 2 ] || [ "$1" != --check-audio-script ]; then
+        echo 'Usage: bash tools/desktop83.sh [--check-audio-script PATH]' >&2
+        exit 2
+    fi
+    check_only=1
+    helper=$2
+fi
+# Read as data only. The running kernel supplies the exact line, including its LF.
+set -o pipefail
+digest=$(sysctl -n kern.bootargs | shasum -a 256 | cut -d' ' -f1) || exit 3
 case "$digest" in
+    990c52ca466a0a3a325d4a4702fb77b9fed693d475cb673f0291227f05c9fe2e) profile=26C60-shutdown-90 ;;
+    f4260a6f234d586b95a9f2db05bcae6d0f457af0cfff597acaa95c438d7fbd14) profile=26C60-migration ;;
     f5ebbdfe6efe17c86cd4df1286964ccca30ce250a619c45f55cac7c28869d65d) profile=author-internal-90 ;;
     3c32edf03ce032b7bfff671c06b27dad36a39f74f07f8f35eb73a71707718902) profile=author-dp-90 ;;
     *) profile=other ;;
 esac
 printf 'Argument set %s (kernel file not inferred)\n' "$profile"
-helper=/usr/local/libexec/yoga83ed-audio-awdl
-if [ -r "$helper" ] && [ "$(shasum -a 256 "$helper" | cut -d' ' -f1)" = 8e12eb64802d752931f438347f1307090e8351684a29484f12fda3060ed9e5b3 ]; then
-    case "$profile" in
-       author-internal-90|author-dp-90) echo 'Updated helper accepts this profile' ;;
-       *) echo 'Updated helper excludes this profile' ;;
-    esac
+expected=c345a5bf24eb2e357ea3765e187e0537e916d3991b6fedb0e5a1bbec215c80c6
+preflight=1
+if [ "$(val kern.osversion)" != 26C60 ] || [ "$(val hw.model)" != Mac17,11 ]; then
+    echo 'STOP unexpected system build or model'
+elif [ ! -f "$helper" ] || [ -L "$helper" ] || [ ! -r "$helper" ]; then
+    echo 'STOP missing or unreadable audio script or symlink'
+elif [ "$(shasum -a 256 < "$helper" | cut -c1-64)" != "$expected" ]; then
+    echo 'STOP previous or unknown script. Check the installed version and use the verified kit.'
+elif [ "$profile" = other ] || ! grep -Fq -- "    $digest) display=" < "$helper"; then
+    echo 'STOP profile excluded (expected on CPU recovery). Do not bypass the guard.'
 else
-    echo 'Other or absent helper version, evaluate separately'
+    echo 'OK audio script and effective arguments match (hardware not tested)'
+    preflight=0
 fi
-launchctl print system/local.yoga83ed.audio-awdl 2>/dev/null |grep -E '^[[:space:]]*(last exit code|runs) =' || :
+if [ "$check_only" = 1 ]; then exit "$preflight"; fi
+set +o pipefail
+launchctl print system/local.yoga83ed.audio-awdl 2>/dev/null |grep -E '^[[:space:]]*(state|last exit code|runs) =' || :
 radio=$(sysctl -b debug.x1e_wifi_awdl_stats 2>/dev/null |tr '\000' '\n'|head -1)
 if [[ " $radio " == *" started=1 "* && " $radio " == *" attached=1 "* ]]; then
     echo 'AWDL started=1 attached=1 (AirDrop transfer untested)'
@@ -33,7 +53,7 @@ fi
 printf 'AWDL mode %s MTU %s\n' "$(val debug.x1e_wifi_awdl_dp_mode)" "$(val debug.x1e_wifi_awdl_mtu)"
 if ipconfig getifaddr en0 >/dev/null 2>&1;then echo 'en0 IPv4 yes'; else echo 'en0 IPv4 not observed';fi
 for item in audio sns als vpu;do
-    result=$(val "debug.x1e_${item}_status" | awk '{for(i=1;i<=NF;i++){split($i,v,"=");if(v[1] ~ /^(st|err|periodErr|respOk|respErr|act|reports|up|sysErr|rst|spk\(ok|mic\(ok)$/ && match(v[2],/^-?[0-9]+/) && !seen[v[1]]++){k=v[1];sub(/\(ok/,"_ok",k);printf " %s=%s",k,substr(v[2],1,RLENGTH)}}}')
+    result=$(val "debug.x1e_${item}_status" | awk '{for(i=1;i<=NF;i++){split($i,v,"=");if(v[1] ~ /^(st|err|periodErr|req|respOk|respErr|act|reports|up|sysErr|rst|spk\(ok|mic\(ok)$/ && match(v[2],/^-?[0-9]+/) && !seen[v[1]]++){k=v[1];sub(/\(ok/,"_ok",k);printf " %s=%s",k,substr(v[2],1,RLENGTH)}}}')
     printf '%s%s\n' "$item" "${result:- unknown}"
 done
 verified=0

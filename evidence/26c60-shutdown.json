@@ -80,9 +80,62 @@
     "clean_apfs_unmount": "pending next natural boot"
   },
   "audio_guard": {
-    "last_verified_sha256": "331316113d65ed26e00835156eb79b0ebf7c8fc34735c7c9ba2da3dad08d4383",
-    "candidate_sha256": "c345a5bf24eb2e357ea3765e187e0537e916d3991b6fedb0e5a1bbec215c80c6",
-    "candidate_installed": false,
-    "on_device_check": "pending"
+    "scope": "Later the same day on the first Yoga, macOS 26C60, internal main profile. No reboot for the script fix.",
+    "prior_script_sha256": "331316113d65ed26e00835156eb79b0ebf7c8fc34735c7c9ba2da3dad08d4383",
+    "installed_script_sha256": "c345a5bf24eb2e357ea3765e187e0537e916d3991b6fedb0e5a1bbec215c80c6",
+    "plist_sha256": "cfd4fb8982fb3af5f8476096bb25f148cf06e83198ef4012569a93af94d23ac1",
+    "run_at_load": true,
+    "script_owner_mode": "root:wheel 0755",
+    "adsp_files_verified": 2,
+    "sensor_files_verified": 62,
+    "before": {
+      "launch_exit": 4,
+      "audio_stage": 1,
+      "speaker_ready": false,
+      "mic_ready": false,
+      "als_source": "idle",
+      "als_reports": 0,
+      "awdl_attached": true
+    },
+    "after": {
+      "activation": "launchctl kickstart",
+      "launch_exit": 0,
+      "audio_stage": 70,
+      "audio_err": 0,
+      "period_err": 0,
+      "speaker_ready": true,
+      "mic_ready": true,
+      "playback": "Glass.aiff",
+      "speaker_wr_before": [
+        56,
+        52
+      ],
+      "speaker_wr_after": [
+        316,
+        308
+      ],
+      "sns_requests": 11,
+      "sns_ok": 11,
+      "sns_errors": 0,
+      "als_source": "tcs3701_hw",
+      "als_sample_seconds": 3,
+      "als_reports": [
+        630,
+        662
+      ],
+      "awdl_started": true,
+      "awdl_attached": true,
+      "awdl_mode": 4,
+      "awdl_mtu": 1500,
+      "wifi_ipv4": true
+    },
+    "not_verified": [
+      "automatic initialization at next boot",
+      "audible output and individual speakers",
+      "microphone recording",
+      "automatic display brightness",
+      "AirDrop transfer",
+      "second machine"
+    ]
   }
 }

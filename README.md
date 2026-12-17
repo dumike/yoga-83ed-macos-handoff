@@ -1,14 +1,15 @@
 # Yoga Slim 7x 83ED · macOS 27.3 交接
 
-**2026-12-17 下午更新｜第一台已正常关机。** 苹果菜单关机后，机主确认电源灯熄灭，未再自动开机。本次实测 1 次。无需为复核再开机。下次正常启动先[查音频与传感器启动脚本和 APFS 记录](docs/26c60-shutdown.md#follow-up)。
+**2026-12-17 更新｜第一台音频与环境光初始化已恢复。** 保留 90 秒关机设置，启动任务退出码从 4 变为 0，音频阶段 70，传感器 11 项请求全部成功。在 macOS 完成，未重启。下一次正常开机先[复查自动运行](docs/26c60-audio.md#verify)，避免重复安装。
 
 | 任务 | 入口 |
 | --- | --- |
+| 最新实测 | [音频与传感器修复、听测边界和回退](docs/26c60-audio.md) · [第一台实际读数](evidence/26c60-shutdown.json) |
 | 从另一台电脑接手 | [关机证据、启动项整理、验收和回退](docs/26c60-shutdown.md) · [下一步](docs/next.md) |
 | 核对第一台当前版本 | [主菜单](config/26c60-shutdown/y83top.toml) · [两次文件差异及验收](evidence/26c60-shutdown.json) · [只读校验器](tools/verify-shutdown.py) |
 | 追溯迁移基线 | [26C60 迁入内置](docs/26c60-internal.md) · [当时的 34 个文件](evidence/26c60-internal.json) |
 | 核对作者已做的功能 | [上游差距及后续变化](docs/upstream-gap.md) · [固定上游 b7eb8dd](https://github.com/sqlsec/Snapdragon-Hackintosh/tree/b7eb8dd7dd46efda09a0c7af4ad4fec116ba17b6) |
-| 给第二台同型号电脑装机 | [两块盘的复用方法与从零安装步骤](docs/second-83ed.md) · [生成迁移基线文本模板](tools/prepare-second.py) |
+| 给第二台同型号电脑装机 | [两块盘的复用方法与从零安装步骤](docs/second-83ed.md) · [新版模板生成与验证](docs/build-26c60.md#kit) · [音频安装检查](docs/second-83ed.md#audio) |
 
 ## 第一台的启动和回退
 
@@ -20,7 +21,7 @@
 
 **内置菜单只列两项 macOS。** 早先外盘第 4 项已迁入，随后内置主内核单独更新。请按名称辨认。此次关机维护只整理菜单和固件启动项，使用作者提供的超时参数，将主项关机和重启共用的看门狗上限从 15 秒改为 90 秒。正常关机无需等满 90 秒，数据卷卸载延迟原因仍待查。
 
-16:03 已核对 26C60、12 核、32 GiB、内屏 2944 × 1840、200%（1472 × 920 点）、90 Hz、Display P3、顶部安全区 0 点和 Wi-Fi IPv4。**新参数改变了音频与传感器脚本检查的摘要。** [兼容补丁](patches/26c60-shutdown-audio.patch)仅在副本验证，尚未装机。NPU 安装和复测继续暂停。
+16:03 已核对 26C60、12 核、32 GiB、内屏 2944 × 1840、200%（1472 × 920 点）、90 Hz、Display P3、顶部安全区 0 点和 Wi-Fi IPv4。机主已确认苹果菜单关机后电源灯熄灭，未再自动开机。随后安装的[脚本补丁](patches/26c60-shutdown-audio.patch)已回读通过。第二台使用新生成的 `yoga83ed-audio-awdl`，不要直接复制仓库 `macos/` 下的历史基线。NPU 安装和复测继续暂停。
 
 ## 在维护电脑复核
 
@@ -34,7 +35,7 @@ python3 -B tools/verify-26c60.py
 python3 -B tools/verify.py
 ```
 
-Windows 可用 `py -3.13` 代替 `python3`。三条校验命令依次检查当前关机记录、历史迁移基线及仓库校验和。核对实际文件时区分[当前私有副本](docs/26c60-shutdown.md#从维护电脑复查)和[迁移时副本](docs/26c60-internal.md#verify)。这些命令不会连接 Yoga 或启动系统。
+Windows 可用 `py -3.13` 代替 `python3`。三条校验命令依次检查当前菜单与音频传感器记录、历史迁移基线及仓库校验和。核对实际文件时区分[当前私有副本](docs/26c60-shutdown.md#从维护电脑复查)和[迁移时副本](docs/26c60-internal.md#verify)。这些命令不会连接 Yoga 或启动系统。
 
 ## 版本索引
 

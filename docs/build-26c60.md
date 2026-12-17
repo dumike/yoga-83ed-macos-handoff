@@ -4,6 +4,7 @@
 
 这些命令只准备本地文件。分区、写入和启动顺序请回到装机流程按实际布局操作。第一台现在的主项已上机。**第二台工具经过源码和文件级演练，尚未在第二台编译、写盘或启动。** 新机按相同功能目标生成独立配置，回退使用新建的 legacy。第一台历史上保留的 `kc-b38` 与 8 GiB 引导不随本模板复制。
 
+<a id="kit"></a>
 ## A　固定版本与文本模板
 
 以下使用 Bash、带持久存储的 Linux 工作区、Python 3.11+。先装作者第 1 节的依赖以及 LLVM 21、lld、Git、make、patch、uuid 开发头文件。准备 83ED 对应的 GPU、ADSP、CDSP、WCN7850、蓝牙和传感器固件。建议在能保留 Linux 权限的卷上操作。每个代码块出错即停，先查原因再继续。
@@ -27,7 +28,16 @@ python3 -B "$HANDOFF/tools/prepare-second.py" --board "$BOARD" --out "$KIT"
 python3 -B "$HANDOFF/tools/prepare-hidpi.py" "$BOARD" "$WORK/hidpi"
 ```
 
-记录这次交接仓库的提交。若已有工作区，用 `git status -sb` 检查，保留自己的改动，不直接覆盖或强制复位。下次打开终端需重新导出上述路径。`prepare-second.py` 验证上游参考文件，要求目标目录全新，生成五份文本。
+记录这次交接仓库的提交。若已有工作区，用 `git status -sb` 检查，保留自己的改动，不直接覆盖或强制复位。下次打开终端需重新导出上述路径。`prepare-second.py` 验证上游参考文件，要求目标目录全新，生成五份文本。即使手头已有旧版工具包，也要重新生成到空闲的新路径。保留旧目录用作对照。
+
+**主项选择。** 上面的命令保留迁移时的主项参数。若想沿用第一台 90 秒关机保护设置，先核实第二台使用的主内核实际包含 `0020-x1e-reboot-trace-and-watchdog.patch`，且 `x1e-gpu-slumber` 默认值为 0。在生成命令末尾加 `--shutdown-90`，不要在菜单尾部直接追加参数。该选项只将主项中的显式零默认值换成 `x1e-shutdown-timeout=90`，保留末尾面板选择器。参数从 1,004 变为 1,010 字节，未超过 1,023 字节。首次仍默认 CPU 60 Hz，两套菜单使用同一版音频脚本。该选项只生成文本，不会修改机器或验证目标二进制。
+
+**任何一种都要在转运前核对。** 下面的第一条会拒绝混用两套菜单、未审核的参数改动或旧版脚本，第二条以模拟输入测试脚本的分支，不运行硬件初始化。
+
+```bash
+python3 -B "$HANDOFF/tools/verify-shutdown.py" --kit "$KIT"
+bash "$HANDOFF/tools/test-profiles.sh" "$KIT/yoga83ed-audio-awdl"
+```
 
 | 输出 | 用途 |
 | --- | --- |
@@ -35,7 +45,7 @@ python3 -B "$HANDOFF/tools/prepare-hidpi.py" "$BOARD" "$WORK/hidpi"
 | `after-acceptance.toml` | 与上一份只有默认 ID 不同。验收后才以 `y83top.toml` 的文件名部署，默认第 1 项 26C60 |
 | `build-y83-efi.sh` | 由固定的上游构建脚本派生，改用独立工作与输出目录，在暂存源码上配置引导路径 |
 | `yoga-panel-choice.patch` | 在上游两个 EFI 补丁之后应用，按菜单读取 `.adt` 或 `.zro` |
-| `yoga83ed-audio-awdl` | 已补首项摘要，并校验主项、legacy 和外屏的有效参数。CPU 仅供恢复，未加入正常音频启动允许项 |
+| `yoga83ed-audio-awdl` | 与[第一台实机安装版](26c60-audio.md)一致，摘要以 `c345a5bf` 开头。兼容迁移主项、90 秒主项、legacy 和外屏。CPU 仅供恢复，仍排除 |
 
 ## B　提前准备制盘和驱动
 
@@ -160,7 +170,7 @@ python3 -B tools/stage1-kc/verify_26c60.py "$N" --apple-kc build/26C60/kc-26C60-
 | 2　图形 | 目标使用 `NativeAdrenoMetalV2.bundle` 和 `NativeAdrenoMetal.publish`。第一台 `/Library/Preferences/com.apple.windowserver` 与 `/Library/Preferences/.GlobalPreferences` 的 `CAEnableDeepFramebuffer` 都为布尔假。先记录第二台原值，按[当时的故障和取舍](changes.md)复现兼容设置，确保能稳定进入桌面。它会限制部分深色显示路径 |
 | 3　无线 | 在 Yoga 上读出 `sysctl -b debug.x1e_wifi_install`，保存到本人私有临时目录，核对再按上游方式用管理员权限运行。只在本机选网和输入密码。确认 en0 和 awdl0 各自匹配。按 `tools/stage5-bt/` 准备 `x1e-bluetool` 与 `org.x1e.bluetool.plist`，先处理重复注册，最终只运行一个同名服务 |
 | 4　音视频 | 放好 `/Library/Audio/Plug-Ins/HAL/X1EAudio.driver`，恢复必要的 CoreAudio 服务。`x1e-vt-encoderd` 搭配 `com.x1e.vt-encoderd.plist`。从本机 `/lib/firmware/qcom/x1e80100/LENOVO/83ED/` 取得固件，放入 `/private/var/firmware/qcom/x1e80100/LENOVO/83ED/`。传感器见[整理工具](../tools/sensor-copy.py) |
-| 5　初始化 | 使用 `$KIT/yoga83ed-audio-awdl` 作为 `/usr/local/libexec/yoga83ed-audio-awdl`，配合[本地服务定义](../macos/local.yoga83ed.audio-awdl.plist)。先核对本机启动参数、两份 ADSP 固件、62 份传感器文件和权限。任何摘要不同先查原因，不能删掉检查。CPU 回退不以这个服务成功为准 |
+| 5　初始化 | 使用 `$KIT/yoga83ed-audio-awdl` 作为 `/usr/local/libexec/yoga83ed-audio-awdl`，配合[本地服务定义](../macos/local.yoga83ed.audio-awdl.plist)。先核对本机启动参数、两份 ADSP 固件、62 份传感器文件和权限。按[第二台 macOS 预检、部署和回退流程](second-83ed.md#audio)核对实际参数并检查退出码。请使用生成文件，避免误装仓库里的历史基线 |
 | 6　显示和电池 | 配对安装 `x1e-dp0d`、`x1e-display-ready.sh` 及 `org.x1e.dp0.plist`、`org.x1e.display-ready.plist`。按 `tools/macos/` 配对安装 `x1e-smc-boot.sh` 和 `com.x1e.smc-enable.plist`。核对 `x1e-powerlog.sh status` 与 CPU，参照作者关闭高开销轮询。勿直接沿用旧版禁用统计服务或代改充电上限 |
 | 7　缩放与输入 | 核对目标显示器后，备份并安装 `$WORK/hidpi` 的四个文件到 `/Library/Displays/Contents/Resources/Overrides/DisplayVendorID-610/`，保留文件名。显示器重新枚举后预览 2944 × 1840、200%、90 Hz、P3。按[手势说明](trackpad.md)设轻点、双轻点拖移、关闭拖移锁定，保留三指轻扫。按机主需要设上海时区 |
 

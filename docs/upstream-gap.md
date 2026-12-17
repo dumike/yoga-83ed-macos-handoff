@@ -1,6 +1,6 @@
 # 第一台和原作者还差什么
 
-> **下表记录迁移时的对照。** [下午的增量记录](26c60-shutdown.md)优先。Siri 设置页、平台名、电池显示及无线计时已有新实测。主项使用作者 0020 提供的超时开关，本机取 90 秒，已通过一次关机。旧音频脚本尚未适配新参数，NPU 暂停。私有地址、约一分钟的启动等待、日常冻屏与数据卷卸载慢仍未解决。
+> **下表记录迁移时的对照。** [下午的增量记录](26c60-shutdown.md)优先。Siri 设置页、平台名、电池显示及无线计时已有新实测。主项使用作者 0020 提供的超时开关，本机取 90 秒，已通过一次关机。[本地音频和环境光脚本](26c60-audio.md)已适配新参数并在第一台实测，开机自启待复查。NPU 暂停。私有地址、约一分钟的启动等待、日常冻屏与数据卷卸载慢仍未解决。
 
 **核对日期 2026-12-17，Yoga Slim 7x 83ED，32 GiB。** 以 [sqlsec/Snapdragon-Hackintosh 的 b7eb8dd](https://github.com/sqlsec/Snapdragon-Hackintosh/tree/b7eb8dd7dd46efda09a0c7af4ad4fec116ba17b6) 为界，交叉看了[支持表](https://github.com/sqlsec/Snapdragon-Hackintosh/blob/b7eb8dd7dd46efda09a0c7af4ad4fec116ba17b6/README.md#硬件支持)、[安装说明](https://github.com/sqlsec/Snapdragon-Hackintosh/blob/b7eb8dd7dd46efda09a0c7af4ad4fec116ba17b6/docs/zh-CN/install.md)、[分阶段实测](https://github.com/sqlsec/Snapdragon-Hackintosh/blob/b7eb8dd7dd46efda09a0c7af4ad4fec116ba17b6/docs/zh-CN/benchmarks.md)、板级脚本、作者回复和第一台的实际启动记录。作者的成果分属多个构建，不能当成某一份镜像的完整验收。
 
@@ -19,7 +19,7 @@
 | 回退与外屏 | 全高第 2 项等于作者的 57 项加面板选择。两个旧回退菜单的原生项 57/57、DP 项 60/60。CPU 保留作者 16 项，额外加 `x1e-awdl-dp=4`、`x1e-fb-bgra=1`、`x1e-awdl=1`、`x1e-wifi-aj=0`、`x1e-wifi-irq=1` | 第一台这些入口仍指向旧 `kc-b38`。内置新 KC 的 DP、CPU 模式没有完成同等验收。菜单参数一致不能证明外接屏实测一致 |
 | 无线 | [网卡头文件处理](https://github.com/sqlsec/Snapdragon-Hackintosh/blob/b7eb8dd7dd46efda09a0c7af4ad4fec116ba17b6/tools/stage1-kc/build-kc-x1e.sh#L145-L153)已在上游。两份按角色和提供者匹配的 [en0](../patches/X1EWifi-83ED.patch) 和 [awdl0](../patches/X1EWifiAwdl-83ED.patch) 差异仍能应用 | 不再套旧 `ionet-source.patch`。保留两份已救回联网的本地差异。要删除差异须分别验证自动联网和 AWDL 挂接 |
 | 图形 | 使用[本机合并构建](https://github.com/dumike/x1e-metal-build/actions/runs/49837267655)，保留作者 v59、AIR 及本机多级纹理与 XR10 修复。可执行文件摘要匹配。系统 WindowServer 及全局偏好仍为 `CAEnableDeepFramebuffer=0` | 广色域和深色帧缓冲是两项独立条件。[作者 #5](https://github.com/sqlsec/Snapdragon-Hackintosh/issues/5#issuecomment-7773182945)也区分显示输出与应用纹理。保留已能登录的配置，不能宣称完整 10 位、HDR 均通过 |
-| 音频与输入 | 当前初始化脚本相对仓内基线增加[一条有效参数摘要](../patches/b7eb8dd-audio-allowlist.patch)，已重算并核对。`x1e-absentd`、两种 Metal 插件、原生发布标记、HAL 均在。四份 HiDPI 覆盖文件与生成结果一致 | 第二台别直接装未加允许项的旧脚本。保持摘要和板型检查，勿用通配符 |
+| 音频与输入 | 初始化脚本先加入[迁移主项摘要](../patches/b7eb8dd-audio-allowlist.patch)，再加入[90 秒主项摘要](../patches/26c60-shutdown-audio.patch)。`x1e-absentd`、两种 Metal 插件、原生发布标记、HAL 均在。四份 HiDPI 覆盖文件与生成结果一致 | 第二台用[新版生成脚本和实机预检](second-83ed.md#audio)，保留未知参数拒绝逻辑 |
 | 面板与信任缓存 | 每个全高文件都从各自原始 ADT 复算过。空闲胶囊靠显示子类型归零与三项几何属性调整消除，保留系统提示。26C60 主包使用三个信任缓存模块 | 未采用作者私有的重签 MenuBarAgent，也不需要从第一台复制它。只删几何属性的旧测试仍有黑条 |
 
 ## 二、七份上游服务文件
