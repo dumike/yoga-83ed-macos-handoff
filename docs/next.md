@@ -1,14 +1,15 @@
-# 下一次接手 · 2026-12-17 音频与环境光修复后
+# 下一次接手 · 2026-12-17 关机内核修复后
 
-[当前配置和关机验收](26c60-shutdown.md) · [已完成的迁移](26c60-internal.md) · [上游差距表](upstream-gap.md) · [第二台操作手册](second-83ed.md) · [迁移前历史待办](https://github.com/dumike/yoga-83ed-macos-handoff/blob/92061cc75690271f3785b80da3ae3885a41d792f/docs/next.md)
+[当前配置和关机验收](26c60-shutdown-fix.md) · [已完成的迁移](26c60-internal.md) · [上游差距表](upstream-gap.md) · [第二台操作手册](second-83ed.md) · [迁移前历史待办](https://github.com/dumike/yoga-83ed-macos-handoff/blob/92061cc75690271f3785b80da3ae3885a41d792f/docs/next.md)
 
-**第一台已安装新脚本并在当前桌面验收。** [脚本改动和实测](26c60-audio.md)已记录。无需进 Ubuntu、重装或为验收专门重启。第二台请用[新版工具和独立验收表](second-83ed.md#audio)。
+**第一台目前已关机。** 90 秒保护曾在 Data 卸载时触发复位，随后已更新内置主内核。等下一次正常使用再检查。无需专门重启、重装音频或再进 Ubuntu。第二台先读[关机补丁与核对步骤](second-83ed.md#shutdown)。
 
 ## 下次自然启动
 
 - [x] 旧脚本在 90 秒主项下退出 4，已备份后加入精确摘要，原任务重新运行退出 0。音频阶段 70，传感器请求 11/11，光照数据持续更新。
-- [ ] 先别手动启动任务。按[只读步骤](26c60-audio.md#verify)核对自动运行结果，再做低音量听测，分开记录麦克风录放音和实际亮度跟随。
-- [ ] 苹果菜单关机已成功 1 次。随后 APFS 查询无足够日志，不能推断卸载情况。按[关机后复查](26c60-shutdown.md#follow-up)继续观察。若复现，见联想标志时通过 F12 先进入试用 Ubuntu，保留同一轮记录。另行跟踪日常冻屏，二者尚无共同原因的证据。
+- [x] [关机修复](26c60-shutdown-fix.md)安装后，任务自动运行一次，退出 0，音频和光照驱动读数正常。机主关机后很快熄灯，持续观察 60 秒未见再次开机。
+- [ ] 继续按[只读步骤](26c60-audio.md#verify)观察，另记低音量听测、麦克风录放音和实际亮度跟随。
+- [ ] [下次自然启动](26c60-shutdown-fix.md#follow-up)检查 APFS 上一次卸载记录，后续按使用情况累计多次关机结果。若再次自动复位，看到联想标志时按 F12 先进入试用 Ubuntu，保留同一轮 `stage`、`vfs` 和 `wait`。日常冻屏另查。
 
 <a id="boot"></a>
 ## 0　五分钟确认当前环境
@@ -18,6 +19,7 @@
 ```sh
 sw_vers -buildVersion
 uname -r
+sysctl -n kern.uuid
 sysctl hw.ncpu hw.memsize hw.memsize_usable
 sysctl -n kern.bootargs | shasum -a 256
 kmutil showloaded --list-only | grep -Ec 'com[.]apple[.]kpi[.].*27[.]3[.]0'
@@ -27,7 +29,7 @@ defaults read /Library/Preferences/com.apple.powerlogd SMCMonitorCadence
 system_profiler SPPowerDataType | grep -Ei 'Condition|Maximum Capacity|Cycle Count'
 ```
 
-期望系统 26C60、Darwin 27.3.0、12 核、32 GiB、7 个 27.3 KPI、13 个板级驱动、SMC 1、轮询 0。`kern.bootargs` 的 SHA-256 含行尾换行，应为 `990c52ca…`，完整值见[当前 profile](../evidence/26c60-shutdown.json)。语言、访问权限和输出格式都可能影响命令，空结果先检查原命令。需重新核对加载身份时在本机保存 `kmutil showloaded --list-only`，用[作者校验器](https://github.com/sqlsec/Snapdragon-Hackintosh/blob/b7eb8dd7dd46efda09a0c7af4ad4fec116ba17b6/tools/stage1-kc/verify_26c60.py)的 `--loaded` 选项逐项比对。总数受外设影响。
+第一台主内核 UUID 应为 `E78E90B2-0FBA-319C-94AF-63D449CB55AB`。前后两版参数相同，只核对启动参数会漏掉旧内核。在交接仓库运行 `/bin/bash tools/desktop83.sh`，核对 `fastrpc` 三个只读副本计数及启动任务。期望系统 26C60、Darwin 27.3.0、12 核、32 GiB、7 个 27.3 KPI、13 个板级驱动、SMC 1、轮询 0。`kern.bootargs` 的 SHA-256 含行尾换行，应为 `990c52ca…`，完整值见[当前 profile](../evidence/26c60-shutdown.json)。语言、访问权限和输出格式都可能影响命令，空结果先检查原命令。需重新核对加载身份时在本机保存 `kmutil showloaded --list-only`，用[作者校验器](https://github.com/sqlsec/Snapdragon-Hackintosh/blob/b7eb8dd7dd46efda09a0c7af4ad4fec116ba17b6/tools/stage1-kc/verify_26c60.py)的 `--loaded` 选项逐项比对。总数受外设影响。
 
 **若仍是 25.5.0 或 KPI 27.2，先查当前选择的菜单、内核和外接盘。** 回退项本来就使用旧内核。若无法登录，先用内置第 2 项，留存错误和上次启动记录，再决定是否需要 Ubuntu。不要根据一条历史错误直接改主项。
 

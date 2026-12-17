@@ -125,6 +125,18 @@ def check_audio_menu(raw, script):
                   "audio allowlist for " + entry["id"])
 
 
+def shutdown_files():
+    """Pin the local source deltas and their paired tests, independent of the menu."""
+    sums = (ROOT / "evidence/SHA256SUMS").read_text(encoding="utf-8").splitlines()
+    result = {}
+    for name in ("sensor.patch", "shutdown.patch", "test_sensor.py", "test_sd.py"):
+        path = "patches/26c60-shutdown/" + name
+        data = (ROOT / path).read_bytes()
+        check(sha(data) + "  " + path in sums, "shutdown kit " + name)
+        result["shutdown/" + name] = data
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--board", type=Path, required=True)
@@ -146,13 +158,16 @@ def main():
     check(sha(patch) + "  patches/" + selector in sums, "panel patch")
     kit = {"y83top.toml": first, "after-acceptance.toml": final, "yoga83ed-audio-awdl": script,
            "build-y83-efi.sh": builder(board), selector: patch}
+    kit.update(shutdown_files())
     out.mkdir(mode=0o700, exist_ok=False)
+    (out / "shutdown").mkdir(mode=0o700)
     for name, raw in kit.items():
         path = out / name
         with path.open("xb") as fp:
             fp.write(raw)
         check(path.read_bytes() == raw, name)
-    print("OK 5 text files. Initial default is CPU 60 Hz. No disk, build or installation actions taken.")
+    print(f"OK {len(kit)} text files including 2 shutdown patches and 2 tests. "
+          "Initial default is CPU 60 Hz. No disk, build or installation actions taken.")
     print("Main profile:", "90s" if args.shutdown_90 else "migration", "audio SHA-256:", sha(script))
 
 

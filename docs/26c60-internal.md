@@ -1,6 +1,6 @@
 # Yoga 83ED · 2026 年 12 月 17 日内置 26C60 迁移
 
-> **这是刚迁入内置时的历史快照。** 随后单独更新了主内核，又整理了固件顺序和菜单。下文所述旧 F12 名称、四项菜单、参数及文件摘要只供还原当时状态。请先读[当前配置、关机验收和回退](26c60-shutdown.md)。
+> **这是刚迁入内置时的历史快照。** 后续先更新了主内核并整理固件顺序和菜单，关机超时复发后又更新了一次主内核。下文所述旧 F12 名称、四项菜单、参数及文件摘要只供还原当时状态。请先读[当前配置、关机验收和回退](26c60-shutdown-fix.md)。
 
 对应 [维护交接 92061cc](https://github.com/dumike/yoga-83ed-macos-handoff/blob/92061cc75690271f3785b80da3ae3885a41d792f/docs/26c60-trial.md) 与 [作者 b7eb8dd 的 26C60 分支说明](https://github.com/sqlsec/Snapdragon-Hackintosh/blob/b7eb8dd7dd46efda09a0c7af4ad4fec116ba17b6/docs/zh-CN/install.md)。这份记录只适用于这台 Yoga。另一台同型号电脑需要准备自己的设备树、系统和备份。
 

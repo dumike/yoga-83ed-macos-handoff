@@ -1,0 +1,94 @@
+{
+  "date": "2026-12-17",
+  "scope": "First 83ED, internal default, post-recurrence. No second-machine acceptance.",
+  "base": "26c60-shutdown.json",
+  "previous_kernel_sha256": "f03e9413a749cc681735eeae8c3c4cf9a75628fca03cc94113911d2453d336a5",
+  "board": "83ED",
+  "os": "26C60",
+  "darwin": "27.3.0",
+  "upstream": "b7eb8dd7dd46efda09a0c7af4ad4fec116ba17b6",
+  "main_kernel_uuid": "E78E90B2-0FBA-319C-94AF-63D449CB55AB",
+  "kernel_sha256": "1ea19596ea3c2a233d3643b3ab073db2efa56ccfde831ece4fd9c3c98ccd9c7f",
+  "vfs": {
+    "timeout_seconds": 90,
+    "never_skip_sync_or_unmount": true,
+    "reset_when_unmount_unfinished": true,
+    "poweroff_timeout_allowed_only_after_clean_halt": true
+  },
+  "before": {
+    "shutdown_request": "RB_HALT",
+    "timeout_seconds": 90,
+    "last_vfs": "vfs_unmountall_2",
+    "last_volume": "Data",
+    "last_action": "PSCI SYSTEM_RESET",
+    "specific_vnode_proven": false
+  },
+  "host_tests": {
+    "old_retained_without_remote_close": 1,
+    "new_retained_without_remote_close": 0,
+    "memory_snapshots": 15501,
+    "simulated_errors": 503,
+    "watchdog_state_combinations": 16384
+  },
+  "readback": {
+    "files": 34,
+    "changed_files": [
+      "EFI/UniXNU/Payloads/kc-26.macho"
+    ],
+    "both_fats_equal": true,
+    "firmware_and_gpt_unchanged": true,
+    "rollback_rehearsal": true,
+    "boot_args_unchanged": true,
+    "fallback": 2
+  },
+  "runtime": {
+    "launchd_exit": 0,
+    "loaded_uuid_matches": 87,
+    "kpi": 7,
+    "board_kexts": 13,
+    "apple_kexts": 67,
+    "sensor_responses": 11,
+    "sensor_errors": 0,
+    "als_events_observed": [
+      232,
+      386
+    ],
+    "sensor_ro_copy": 63,
+    "sensor_ro_free": 61,
+    "sensor_ro_errors": 0,
+    "speaker_mic_driver_ok": true,
+    "audio_period_errors": 0,
+    "wifi_ipv4": true,
+    "external_disks": 0,
+    "cpu_cores": 12,
+    "ram_gib": 32,
+    "display_pixels": [
+      2944,
+      1840
+    ],
+    "scale": 2,
+    "refresh_hz": 90,
+    "color_space": "Display P3",
+    "safe_top_pt": 0,
+    "launchd_runs": 1,
+    "audio_stage": 70,
+    "audio_error": 0,
+    "sensor_requests": 11,
+    "logical_points": [
+      1472,
+      920
+    ],
+    "reserved_top_pt": 30
+  },
+  "poweroff": {
+    "method": "Apple menu",
+    "quick_power_light_off": true,
+    "observation_seconds_reported": 60,
+    "unexpected_restart_observed": false,
+    "observed_passes": 1,
+    "clean_unmount_checked_on_following_boot": false,
+    "exact_elapsed_seconds": null,
+    "consecutive_series_verified": false,
+    "watchdog_path_forced_in_test": false
+  }
+}

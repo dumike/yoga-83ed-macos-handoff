@@ -1,15 +1,15 @@
 # Yoga Slim 7x 83ED · macOS 27.3 交接
 
-**2026-12-17 更新｜第一台音频与环境光初始化已恢复。** 保留 90 秒关机设置，启动任务退出码从 4 变为 0，音频阶段 70，传感器 11 项请求全部成功。在 macOS 完成，未重启。下一次正常开机先[复查自动运行](docs/26c60-audio.md#verify)，避免重复安装。
+**2026-12-17 更新｜第一台关机卡住后自行重启的修复已装入内置主内核。** 只延长超时到 90 秒后曾复发。本次修复传感器文件引用并细化关机保护。机主从苹果菜单关机，电源灯很快熄灭，观察 1 分钟仍保持关机。新内核实测通过 1 次，连续稳定性及上次 APFS 卸载状态待复查。
 
 | 任务 | 入口 |
 | --- | --- |
-| 最新实测 | [音频与传感器修复、听测边界和回退](docs/26c60-audio.md) · [第一台实际读数](evidence/26c60-shutdown.json) |
-| 从另一台电脑接手 | [关机证据、启动项整理、验收和回退](docs/26c60-shutdown.md) · [下一步](docs/next.md) |
-| 核对第一台当前版本 | [主菜单](config/26c60-shutdown/y83top.toml) · [两次文件差异及验收](evidence/26c60-shutdown.json) · [只读校验器](tools/verify-shutdown.py) |
+| 最新实测 | [复发原因、内核修复和验收](docs/26c60-shutdown-fix.md) · [两份补丁与回归程序](patches/26c60-shutdown/) · [脱敏读数](evidence/26c60-shutdown-fix.json) |
+| 从另一台电脑接手 | [下一步](docs/next.md) · [音频和环境光](docs/26c60-audio.md) · [此前的 90 秒配置与启动项整理](docs/26c60-shutdown.md) |
+| 核对第一台当前版本 | [主菜单](config/26c60-shutdown/y83top.toml) · [主内核身份与回读](docs/26c60-shutdown-fix.md#verify) · [只读校验器](tools/verify-shutdown.py) |
 | 追溯迁移基线 | [26C60 迁入内置](docs/26c60-internal.md) · [当时的 34 个文件](evidence/26c60-internal.json) |
 | 核对作者已做的功能 | [上游差距及后续变化](docs/upstream-gap.md) · [固定上游 b7eb8dd](https://github.com/sqlsec/Snapdragon-Hackintosh/tree/b7eb8dd7dd46efda09a0c7af4ad4fec116ba17b6) |
-| 给第二台同型号电脑装机 | [两块盘的复用方法与从零安装步骤](docs/second-83ed.md) · [新版模板生成与验证](docs/build-26c60.md#kit) · [音频安装检查](docs/second-83ed.md#audio) |
+| 给第二台同型号电脑装机 | [两块盘的复用方法与从零安装步骤](docs/second-83ed.md) · [新版模板生成与验证](docs/build-26c60.md#kit) · [关机补丁必查项](docs/second-83ed.md#shutdown) · [音频检查](docs/second-83ed.md#audio) |
 
 ## 第一台的启动和回退
 
@@ -19,9 +19,9 @@
 | 默认内核异常 | 同一菜单第 2 项 `macOS  (previous kernel, 90 Hz)`，独立 `kc-b38`，保留无胶囊全高屏和旧超时值 |
 | Windows | F12 选 Windows Boot Manager，仍为固件第二项。旧 RAM trial 和 8 GiB 已从启动顺序收起，文件保留 |
 
-**内置菜单只列两项 macOS。** 早先外盘第 4 项已迁入，随后内置主内核单独更新。请按名称辨认。此次关机维护只整理菜单和固件启动项，使用作者提供的超时参数，将主项关机和重启共用的看门狗上限从 15 秒改为 90 秒。正常关机无需等满 90 秒，数据卷卸载延迟原因仍待查。
+**内置菜单只列两项 macOS。** 最新主项 `kc-26` 的 SHA-256 以 `1ea19596` 开头。主项保留 `x1e-shutdown-timeout=90`。若 Data 卷仍未卸载，保护仍可能复位。旧外盘第 4 项、单看 Darwin 版本和超时参数都不能证明有这两份补丁。
 
-16:03 已核对 26C60、12 核、32 GiB、内屏 2944 × 1840、200%（1472 × 920 点）、90 Hz、Display P3、顶部安全区 0 点和 Wi-Fi IPv4。机主已确认苹果菜单关机后电源灯熄灭，未再自动开机。随后安装的[脚本补丁](patches/26c60-shutdown-audio.patch)已回读通过。第二台使用新生成的 `yoga83ed-audio-awdl`，不要直接复制仓库 `macos/` 下的历史基线。NPU 安装和复测继续暂停。
+本轮 87 项加载记录匹配。12 核、32 GiB、2944 × 1840、200%（1472 × 920 点）、90 Hz、Display P3、顶部安全区 0 点、Wi-Fi IPv4 正常。音频和环境光任务已验证开机自动运行，退出码 0，音频阶段 70，传感器 11/11。第二台用新工具包生成脚本并单独编译主内核。NPU 安装和复测仍暂停。
 
 ## 在维护电脑复核
 
@@ -35,7 +35,7 @@ python3 -B tools/verify-26c60.py
 python3 -B tools/verify.py
 ```
 
-Windows 可用 `py -3.13` 代替 `python3`。三条校验命令依次检查当前菜单与音频传感器记录、历史迁移基线及仓库校验和。核对实际文件时区分[当前私有副本](docs/26c60-shutdown.md#从维护电脑复查)和[迁移时副本](docs/26c60-internal.md#verify)。这些命令不会连接 Yoga 或启动系统。
+Windows 可用 `py -3.13` 代替 `python3`。三条校验命令依次检查当前菜单、补丁与验收记录、历史迁移基线及仓库校验和。核对实际文件时区分[当前私有副本](docs/26c60-shutdown-fix.md#verify)和[迁移时副本](docs/26c60-internal.md#verify)。这些命令不会连接 Yoga 或启动系统。
 
 ## 版本索引
 

@@ -1,6 +1,8 @@
 # 第一台和原作者还差什么
 
-> **下表记录迁移时的对照。** [下午的增量记录](26c60-shutdown.md)优先。Siri 设置页、平台名、电池显示及无线计时已有新实测。主项使用作者 0020 提供的超时开关，本机取 90 秒，已通过一次关机。[本地音频和环境光脚本](26c60-audio.md)已适配新参数并在第一台实测，开机自启待复查。NPU 暂停。私有地址、约一分钟的启动等待、日常冻屏与数据卷卸载慢仍未解决。
+> **下表记录迁移时的对照。** [下午更新](26c60-shutdown.md)补充了 Siri 设置页、平台名、电池显示及无线计时的实测。[音频和环境光脚本](26c60-audio.md)已验证开机自启。NPU 暂停。私有地址、约一分钟的启动等待与日常冻屏仍待查。
+
+**关机更新。** 作者 0020 提供超时参数，第一台设为 90 秒后仍在第二轮卸载期间复位。[两份本地补丁](26c60-shutdown-fix.md)分别处理传感器文件引用、卸载诊断和最终关机保护。它们需在固定版上游之外单独合入。第一台修复后通过一次关机，尚无多次稳定性和后续 APFS 证据。
 
 **核对日期 2026-12-17，Yoga Slim 7x 83ED，32 GiB。** 以 [sqlsec/Snapdragon-Hackintosh 的 b7eb8dd](https://github.com/sqlsec/Snapdragon-Hackintosh/tree/b7eb8dd7dd46efda09a0c7af4ad4fec116ba17b6) 为界，交叉看了[支持表](https://github.com/sqlsec/Snapdragon-Hackintosh/blob/b7eb8dd7dd46efda09a0c7af4ad4fec116ba17b6/README.md#硬件支持)、[安装说明](https://github.com/sqlsec/Snapdragon-Hackintosh/blob/b7eb8dd7dd46efda09a0c7af4ad4fec116ba17b6/docs/zh-CN/install.md)、[分阶段实测](https://github.com/sqlsec/Snapdragon-Hackintosh/blob/b7eb8dd7dd46efda09a0c7af4ad4fec116ba17b6/docs/zh-CN/benchmarks.md)、板级脚本、作者回复和第一台的实际启动记录。作者的成果分属多个构建，不能当成某一份镜像的完整验收。
 

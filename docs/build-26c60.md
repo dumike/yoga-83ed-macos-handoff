@@ -7,7 +7,7 @@
 <a id="kit"></a>
 ## A　固定版本与文本模板
 
-以下使用 Bash、带持久存储的 Linux 工作区、Python 3.11+。先装作者第 1 节的依赖以及 LLVM 21、lld、Git、make、patch、uuid 开发头文件。准备 83ED 对应的 GPU、ADSP、CDSP、WCN7850、蓝牙和传感器固件。建议在能保留 Linux 权限的卷上操作。每个代码块出错即停，先查原因再继续。
+以下使用 Bash、带持久存储的 Linux 工作区、Python 3.11+。先装作者第 1 节的依赖以及 LLVM 21、lld、Git、make、patch、uuid 开发头文件，以及运行关机回归程序的 GCC、G++、ASan 和 UBSan 运行库。准备 83ED 对应的 GPU、ADSP、CDSP、WCN7850、蓝牙和传感器固件。建议在能保留 Linux 权限的卷上操作。直接在 Linux 检出固定版本，保留 LF 换行。实测 Windows 转出的 CRLF 会让下面的 `grep -Fx` 无法匹配 `0020`。若出现这种情况，先用 `cat -v "$BOARD/patches/xnu-x1e/series"` 看行末，另建干净的 LF 工作区，不要跳过检查。每个代码块出错即停，先查原因再继续。
 
 ```bash
 set -eu
@@ -18,24 +18,28 @@ cd "$WORK"
 export HANDOFF="$WORK/handoff" BOARD="$WORK/board" KIT="$WORK/kit"
 export DVM_DIR="$WORK/xnulinux-dvm"
 git clone https://github.com/dumike/yoga-83ed-macos-handoff.git "$HANDOFF"
-git clone https://github.com/sqlsec/Snapdragon-Hackintosh.git "$BOARD"
+git clone -c core.autocrlf=false https://github.com/sqlsec/Snapdragon-Hackintosh.git "$BOARD"
 git -C "$BOARD" switch --detach b7eb8dd7dd46efda09a0c7af4ad4fec116ba17b6
-git clone https://github.com/Droid-VM/macOS-DroidVM.git "$DVM_DIR"
+git clone -c core.autocrlf=false https://github.com/Droid-VM/macOS-DroidVM.git "$DVM_DIR"
 git -C "$DVM_DIR" switch --detach 524d27bf57ae92375aa39e3a81e11727c08973ff
 git -C "$HANDOFF" rev-parse HEAD
 python3 -B "$HANDOFF/tools/verify.py"
-python3 -B "$HANDOFF/tools/prepare-second.py" --board "$BOARD" --out "$KIT"
+grep -Fx '0020-x1e-reboot-trace-and-watchdog.patch' "$BOARD/patches/xnu-x1e/series"
+grep -F 'uint32_t slumberArg = 0u;' "$BOARD/tools/stage1-kc/native-gpu/X1EAdrenoGmu.cpp"
+python3 -B "$HANDOFF/tools/prepare-second.py" --board "$BOARD" --out "$KIT" --shutdown-90
 python3 -B "$HANDOFF/tools/prepare-hidpi.py" "$BOARD" "$WORK/hidpi"
 ```
 
-记录这次交接仓库的提交。若已有工作区，用 `git status -sb` 检查，保留自己的改动，不直接覆盖或强制复位。下次打开终端需重新导出上述路径。`prepare-second.py` 验证上游参考文件，要求目标目录全新，生成五份文本。即使手头已有旧版工具包，也要重新生成到空闲的新路径。保留旧目录用作对照。
+记录这次交接仓库的提交。若已有工作区，用 `git status -sb` 检查，保留自己的改动，不直接覆盖或强制复位。下次打开终端需重新导出上述路径。`prepare-second.py` 验证上游参考文件，要求目标目录全新，生成九份文本（根目录五份，`shutdown/` 四份）。即使手头已有旧版工具包，也要重新生成到空闲的新路径。保留旧目录用作对照。
 
-**主项选择。** 上面的命令保留迁移时的主项参数。若想沿用第一台 90 秒关机保护设置，先核实第二台使用的主内核实际包含 `0020-x1e-reboot-trace-and-watchdog.patch`，且 `x1e-gpu-slumber` 默认值为 0。在生成命令末尾加 `--shutdown-90`，不要在菜单尾部直接追加参数。该选项只将主项中的显式零默认值换成 `x1e-shutdown-timeout=90`，保留末尾面板选择器。参数从 1,004 变为 1,010 字节，未超过 1,023 字节。首次仍默认 CPU 60 Hz，两套菜单使用同一版音频脚本。该选项只生成文本，不会修改机器或验证目标二进制。
+**主项选择。** 上面按第一台的 90 秒配置生成。先核对 `0020-x1e-reboot-trace-and-watchdog.patch` 和 `x1e-gpu-slumber` 的零默认值。`--shutdown-90` 只把主项中显式的零默认值换成 `x1e-shutdown-timeout=90`，保留末尾面板选择器。参数从 1,004 变为 1,010 字节，直接追加会超过 1,023 字节。第 3 项 CPU 60 Hz 仍是首次默认。生成工具不会修改目标盘或编译补丁，**必须继续执行 [D 节](#shutdown)**。
 
-**任何一种都要在转运前核对。** 下面的第一条会拒绝混用两套菜单、未审核的参数改动或旧版脚本，第二条以模拟输入测试脚本的分支，不运行硬件初始化。
+为了复查历史迁移模板，可以同时省略生成时的 `--shutdown-90` 和校验时的 `--require-90`。命令行不加开关会保留迁移参数，仍随附两份本地补丁和配套测试。上游变更时先复查默认值和同类修复，不要为通过检查而删除保护。
+
+**转运前核对。** 第一条要求 90 秒参数、配套的首启和验收菜单、当前音频脚本、两份补丁和两份测试。第二条用模拟输入检查脚本分支，不运行硬件初始化。
 
 ```bash
-python3 -B "$HANDOFF/tools/verify-shutdown.py" --kit "$KIT"
+python3 -B "$HANDOFF/tools/verify-shutdown.py" --kit "$KIT" --require-90
 bash "$HANDOFF/tools/test-profiles.sh" "$KIT/yoga83ed-audio-awdl"
 ```
 
@@ -46,6 +50,8 @@ bash "$HANDOFF/tools/test-profiles.sh" "$KIT/yoga83ed-audio-awdl"
 | `build-y83-efi.sh` | 由固定的上游构建脚本派生，改用独立工作与输出目录，在暂存源码上配置引导路径 |
 | `yoga-panel-choice.patch` | 在上游两个 EFI 补丁之后应用，按菜单读取 `.adt` 或 `.zro` |
 | `yoga83ed-audio-awdl` | 与[第一台实机安装版](26c60-audio.md)一致，摘要以 `c345a5bf` 开头。兼容迁移主项、90 秒主项、legacy 和外屏。CPU 仅供恢复，仍排除 |
+| `shutdown/sensor.patch`、`shutdown/shutdown.patch` | 处理只读配置文件引用、卸载诊断和关机超时分支。只应用到主内核的构建源码 |
+| `shutdown/test_sensor.py`、`shutdown/test_sd.py` | 在 Linux 板级源码根目录运行，依赖同目录的补丁。不放入 EFI，也不在 Yoga 上模拟断电 |
 
 ## B　提前准备制盘和驱动
 
@@ -77,7 +83,10 @@ sudo tools/detect-disk-layout.py "$DISK"
 
 配置中不得含未知 shell 语句，构建脚本会读取它。十个字段要逐一核实。只要改变分区、系统卷组或设备身份，就重新评估边界和相关产物，不能只换菜单文件。
 
+<a id="shutdown"></a>
 ## D　构建 EFI 和两个独立 KC
+
+**先完成 legacy，再在共享源码上合入两份补丁，全量重编 26C60 主项。** 两套配置有各自的输出目录，但共用板级驱动头文件和准备好的 XNU 树。已有可靠回退的机器保留实测包，勿用后来重编的文件覆盖。首次安装先完成下面的 legacy 构建，再改共享源码。若在另一台维护电脑上准备文件，请将 `$KIT` 里的 `shutdown/` 子目录和工具包一同转运。
 
 先确认引用仓库和固件齐备。新目录内执行一次。若某个补丁不能干净应用，先查源码修订与工作区，别强制忽略冲突。
 
@@ -89,6 +98,7 @@ Y83_BOARD="$BOARD" bash "$KIT/build-y83-efi.sh"
 git apply --check "$HANDOFF/patches/X1EWifi-83ED.patch" "$HANDOFF/patches/X1EWifiAwdl-83ED.patch"
 git apply "$HANDOFF/patches/X1EWifi-83ED.patch" "$HANDOFF/patches/X1EWifiAwdl-83ED.patch"
 tools/stage1-kernel/prepare-tree.sh
+grep -F '"x1e-shutdown-timeout"' build/xnu-x1e/xnu/osfmk/arm/arm_init.c
 tools/stage5-wifi/prepare-ath12k.sh
 ```
 
@@ -100,6 +110,9 @@ tools/stage5-wifi/prepare-ath12k.sh
 cd "$BOARD"
 : "${IPSW:?path to the 26C60 IPSW}" "${X1E_CAMERA_LINUX:?path to Linux v7.3.8 source}"
 export X1E_MACOS_BUILD=custom X1E_CAMERA_LINUX
+export PATH="/usr/lib/llvm-21/bin:$PATH" CLANG=clang-21
+command -v "$CLANG"
+unset KC_ONLY
 test -f "$IPSW"
 test -s "$DVM_DIR/out/kc/kc27.bin"
 test -f "$X1E_CAMERA_LINUX/drivers/media/i2c/ov02c10.c"
@@ -109,9 +122,39 @@ L="$BOARD/build/efi/kc-x1e.macho"
 N="$BOARD/build/xnu-x1e/26C60/efi/kc-x1e.macho"
 tools/build-trustcache.py --ipsw "$IPSW" --out "$L.trustcache"
 X1E_KC_PROFILE=legacy tools/stage1-kc/build-kc-x1e.sh
+sha256sum "$L" "$L.adt" "$L.trustcache" "$L.gpuaddon" > "$WORK/legacy.sha256"
+```
+
+### 在主内核中落实关机修复
+
+第一台本轮沿用了自己已验证的 `.gpuaddon`。新装第二台须按自己的输入生成全部配套文件。上游无线编译脚本默认查找 `clang-23`，上例显式指定本次构建环境中的 `clang-21`。本页复现关机增量，第一台其他历史定制仍按[差距表](upstream-gap.md)逐项比对。
+
+1. 在 `prepare-tree.sh` 和作者 42 项补丁之后操作。`sensor.patch` 修改 `tools/stage1-kc/native-display/X1EFastRpcStd.h`。`shutdown.patch` 修改 `build/xnu-x1e/xnu/` 内四个文件，不能打到原始 DroidVM 或 Apple 安装包里。
+2. 在 Linux 执行下面这组命令，使用带断言的 Python，保持 `set -e`。先在新工作树完成一次正向检查，失败时停止。若之前已应用，分别用 `git apply -R --check "$FIX/sensor.patch"` 和 `git apply -R --check "$FIX/shutdown.patch"` 查清当前状态，不要重复叠加。重新生成 XNU 树可能只覆盖其中的四个文件，应重新核对两处，再运行两套测试。
+3. 两项测试通过后重新编译。`KC_ONLY=1` 可能复用旧内核，造成驱动已变而内核仍旧。最后验证回退产物未变。下面命令衔接上节新装流程，已有独立回退的机器用自己的回退清单。不要在已使用的 26C60 输出目录上做增量拼装。
+
+```bash
+set -eu
+cd "$BOARD"
+FIX="$KIT/shutdown"
+python3 -B "$HANDOFF/tools/verify-shutdown.py" --kit "$KIT" --require-90
+git apply --check --whitespace=error "$FIX/sensor.patch" "$FIX/shutdown.patch"
+git apply --whitespace=error "$FIX/sensor.patch" "$FIX/shutdown.patch"
+python3 -B "$FIX/test_sensor.py"
+python3 -B "$FIX/test_sd.py"
+unset KC_ONLY
 tools/build-trustcache.py --ipsw "$IPSW" --out "$N.trustcache"
 X1E_KC_PROFILE=26C60 tools/stage1-kc/build-kc-x1e.sh
 python3 -B tools/stage1-kc/verify_26c60.py "$N" --apple-kc build/26C60/kc-26C60-vma2.bin
+python3 -B "$HANDOFF/tools/verify-shutdown.py" --kit "$KIT" --require-90 --kc "$N"
+sha256sum -c "$WORK/legacy.sha256"
+```
+
+**通过条件。** 模拟对端漏关文件，旧实现在关闭前持有 1 个磁盘引用，新实现为 0。15,501 份副本均回收，503 次故障注入通过。看门狗模拟通过 16,384 组条件。作者校验器验证 KC 结构和输入，本仓库的 `--kc` 另查 `com.apple.kernel` 及 `com.x1e.driver.GopDisplay` 中的标记。记下第二台的内核 UUID 与整包 SHA-256，稍后比对暂存目录、内置读回副本和开机实测。不能用第一台的摘要代替。
+
+```bash
+test -s "$N.gpuaddon"
+test -s "$L.gpuaddon"
 ```
 
 两套 KC 的系统盘和信任缓存都用 **26C60**。`legacy` 单独使用 26B123 的 Apple 驱动输入，`26C60` 使用同版 27.3。`custom` 便于使用与自己系统匹配的信任缓存。保留校验，不使用对照组或第一台的身份。检查 `.gpuaddon` 已生成。若系统固件或 Apple 输入缺失，停止装配。
@@ -145,6 +188,7 @@ python3 -B tools/stage1-kc/verify_26c60.py "$N" --apple-kc build/26C60/kc-26C60-
     python3 -B "$HANDOFF/tools/prepare-panel.py" "$dst.adt" --dest "$WORK/panel-$tag"
     cp "$WORK/panel-$tag/$tag.macho.zro" "$dst.zro"
   done
+  python3 -B "$HANDOFF/tools/verify-shutdown.py" --kit "$KIT" --require-90 --kc "$U/Payloads/kc-26.macho"
   cd "$STAGE"
   find EFI -type f -print0 | sort -z | xargs -0 sha256sum > "$WORK/stage.sha256"
   sha256sum -c "$WORK/stage.sha256"

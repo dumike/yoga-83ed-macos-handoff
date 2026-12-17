@@ -52,8 +52,9 @@ else
 fi
 printf 'AWDL mode %s MTU %s\n' "$(val debug.x1e_wifi_awdl_dp_mode)" "$(val debug.x1e_wifi_awdl_mtu)"
 if ipconfig getifaddr en0 >/dev/null 2>&1;then echo 'en0 IPv4 yes'; else echo 'en0 IPv4 not observed';fi
-for item in audio sns als vpu;do
-    result=$(val "debug.x1e_${item}_status" | awk '{for(i=1;i<=NF;i++){split($i,v,"=");if(v[1] ~ /^(st|err|periodErr|req|respOk|respErr|act|reports|up|sysErr|rst|spk\(ok|mic\(ok)$/ && match(v[2],/^-?[0-9]+/) && !seen[v[1]]++){k=v[1];sub(/\(ok/,"_ok",k);printf " %s=%s",k,substr(v[2],1,RLENGTH)}}}')
+printf 'Kernel build UUID %s\n' "$(val kern.uuid)"
+for item in audio sns als fastrpc vpu;do
+    result=$(val "debug.x1e_${item}_status" | awk '{for(i=1;i<=NF;i++){split($i,v,"=");if(v[1] ~ /^(st|err|periodErr|req|respOk|respErr|act|reports|alsEv|roCopy|roFree|roErr|up|sysErr|rst|spk\(ok|mic\(ok)$/ && match(v[2],/^-?[0-9]+/) && !seen[v[1]]++){k=v[1];sub(/\(ok/,"_ok",k);printf " %s=%s",k,substr(v[2],1,RLENGTH)}}}')
     printf '%s%s\n' "$item" "${result:- unknown}"
 done
 verified=0

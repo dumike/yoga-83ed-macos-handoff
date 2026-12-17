@@ -1,2 +1,4 @@
 * text=auto eol=lf
 *.patch text eol=lf whitespace=-blank-at-eol
+# Unified diff context adds one space before existing XNU tabs.
+patches/26c60-shutdown/shutdown.patch whitespace=-blank-at-eol,-space-before-tab

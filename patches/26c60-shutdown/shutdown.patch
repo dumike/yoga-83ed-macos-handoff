@@ -1,0 +1,310 @@
+--- a/build/xnu-x1e/xnu/osfmk/arm/arm_init.c
++++ b/build/xnu-x1e/xnu/osfmk/arm/arm_init.c
+@@ -1092,11 +1092,44 @@
+ extern int (*PE_halt_restart)(unsigned int type);
+ extern void (* volatile x1e_klog_flush_fn)(void);
+ #define X1E_PE_RESTART_CPU 1
++#define X1E_PE_HALT_CPU 0
++
++// Fixed literals only. No names, paths, raw kernel addresses or locks in a wait.
++static thread_t x1e_sd_thread;
++static const char *x1e_sd_step = "none";
++static const char *x1e_sd_wait = "none";
++static unsigned int x1e_sd_clean_halt;
++
++void x1e_sd_phase(const char *phase);
++void x1e_sd_waiting(const char *wait);
++void x1e_sd_set_clean_halt(void);
++
++void
++x1e_sd_phase(const char *phase)
++{
++	if (current_thread() == __atomic_load_n(&x1e_sd_thread, __ATOMIC_ACQUIRE)) {
++		__atomic_store_n(&x1e_sd_step, phase, __ATOMIC_RELEASE);
++	}
++}
++
++void
++x1e_sd_waiting(const char *wait)
++{
++	if (current_thread() == __atomic_load_n(&x1e_sd_thread, __ATOMIC_ACQUIRE)) {
++		__atomic_store_n(&x1e_sd_wait, wait, __ATOMIC_RELEASE);
++	}
++}
++
++void
++x1e_sd_set_clean_halt(void)
++{
++	__atomic_store_n(&x1e_sd_clean_halt, 1u, __ATOMIC_RELEASE);
++}
+ 
+ static thread_call_t x1e_reset_call;
+ static thread_call_t x1e_shutdown_wd_call;
+ static uint32_t x1e_shutdown_wd_secs = 15;
+-static volatile const char *x1e_reboot_last_stage = "none";
++static const char *x1e_reboot_last_stage = "none";
+ 
+ void x1e_reboot_mark(const char *stage);
+ void x1e_reboot_arm_watchdog(void);
+@@ -1104,17 +1137,22 @@
+ void
+ x1e_reboot_mark(const char *stage)
+ {
+-	x1e_reboot_last_stage = stage;
++	__atomic_store_n(&x1e_reboot_last_stage, stage, __ATOMIC_RELEASE);
+ 	printf("[x1e-reboot] stage=%s\n", stage);
+ }
+ 
+ static void
+ x1e_shutdown_wd_cb(__unused thread_call_param_t p0, __unused thread_call_param_t p1)
+ {
+-	printf("[x1e-reboot] WATCHDOG: stuck at stage=%s >%us -> forcing PSCI SYSTEM_RESET\n",
+-	    x1e_reboot_last_stage ? x1e_reboot_last_stage : "unknown", x1e_shutdown_wd_secs);
++	// Retain the upstream recovery path for every unfinished unmount.
++	// Only the final, clean RB_HALT path can opt into SYSTEM_OFF.
++	const unsigned int safe = __atomic_load_n(&x1e_sd_clean_halt, __ATOMIC_ACQUIRE);
++	printf("[x1e-reboot] WATCHDOG: stuck at stage=%s >%us vfs=%s wait=%s -> forcing PSCI %s\n",
++	    __atomic_load_n(&x1e_reboot_last_stage, __ATOMIC_ACQUIRE), x1e_shutdown_wd_secs,
++	    __atomic_load_n(&x1e_sd_step, __ATOMIC_ACQUIRE),
++	    __atomic_load_n(&x1e_sd_wait, __ATOMIC_ACQUIRE), safe ? "SYSTEM_OFF" : "SYSTEM_RESET");
+ 	if (PE_halt_restart != NULL) {
+-		PE_halt_restart(X1E_PE_RESTART_CPU);
++		PE_halt_restart(safe ? X1E_PE_HALT_CPU : X1E_PE_RESTART_CPU);
+ 	}
+ }
+ 
+@@ -1131,6 +1169,7 @@
+ 	} else if (secs > 120) {
+ 		secs = 120;
+ 	}
++	__atomic_store_n(&x1e_sd_thread, current_thread(), __ATOMIC_RELEASE);
+ 	x1e_shutdown_wd_secs = secs;
+ 	uint64_t deadline = 0;
+ 	clock_interval_to_deadline(secs, NSEC_PER_SEC, &deadline);
+--- a/build/xnu-x1e/xnu/bsd/kern/kern_shutdown.c
++++ b/build/xnu-x1e/xnu/bsd/kern/kern_shutdown.c
+@@ -185,12 +185,17 @@
+ #if defined(BCM2837)
+ extern void x1e_reboot_mark(const char *stage);
+ extern void x1e_reboot_arm_watchdog(void);
++extern void x1e_sd_set_clean_halt(void);
++extern int x1e_sd_all_unmounted(void);
+ #endif
+ 
+ int
+ reboot_kernel(int howto, char *message)
+ {
+ 	int hostboot_option = 0;
++#if defined(BCM2837)
++	int x1e_drained = 0;
++#endif
+ 	uint64_t startTime;
+ 
+ 	if ((howto & (RB_PANIC | RB_QUICK)) == (RB_PANIC | RB_QUICK)) {
+@@ -354,6 +359,9 @@
+ 			printf("done\n");
+ 		}
+ 		halt_log_enter("bufferclean", 0, mach_absolute_time() - startTime);
++#if defined(BCM2837)
++		x1e_drained = howto == RB_HALT && nbusy == 0 && x1e_sd_all_unmounted();
++#endif
+ 	}
+ #if NETWORKING
+ 	/*
+@@ -390,6 +398,9 @@
+ 	}
+ 
+ #if defined(BCM2837)
++	if (x1e_drained && hostboot_option == HOST_REBOOT_HALT) {
++		x1e_sd_set_clean_halt();
++	}
+ 	x1e_reboot_mark("host_reboot");
+ #endif
+ 	host_reboot(host_priv_self(), hostboot_option);
+--- a/build/xnu-x1e/xnu/bsd/vfs/vfs_subr.c
++++ b/build/xnu-x1e/xnu/bsd/vfs/vfs_subr.c
+@@ -278,6 +278,15 @@
+ unsigned long newvnode_nodead = 0;
+ 
+ static  int vfs_unmountall_started = 0;
++#if defined(BCM2837)
++extern void x1e_sd_phase(const char *phase);
++extern void x1e_sd_waiting(const char *wait);
++static int x1e_sd_unmounted_ok;
++int x1e_sd_all_unmounted(void);
++#define Y83_WAIT(s) do { if (vfs_unmountall_started) x1e_sd_waiting(s); } while (0)
++#else
++#define Y83_WAIT(s) do {} while (0)
++#endif
+ static  int vfs_unmountall_finished = 0;
+ static  uint64_t vfs_shutdown_last_completion_time;
+ 
+@@ -2820,10 +2829,14 @@
+ 	/*
+ 	 * See comments in vnode_iterate() for the rationale for this lock
+ 	 */
++	Y83_WAIT("iterate-lock");
+ 	mount_iterate_lock(mp);
++	Y83_WAIT("none");
+ 
+ 	mount_lock(mp);
++	Y83_WAIT("iterate-setup");
+ 	vnode_iterate_setup(mp);
++	Y83_WAIT("none");
+ 	/*
+ 	 * On regular unmounts(not forced) do a
+ 	 * quick check for vnodes to be in use. This
+@@ -2841,7 +2854,9 @@
+ 	}
+ loop:
+ 	/* If it returns 0 then there is nothing to do */
++	Y83_WAIT("iterate-prepare");
+ 	retval = vnode_iterate_prepare(mp);
++	Y83_WAIT("none");
+ 
+ 	if (retval == 0) {
+ 		vnode_iterate_clear(mp);
+@@ -2867,7 +2882,9 @@
+ 		// If vnode is already terminating, wait for it...
+ 		while (vp->v_id == vid && ISSET(vp->v_lflag, VL_TERMINATE)) {
+ 			vp->v_lflag |= VL_TERMWANT;
++			Y83_WAIT("vflush-term");
+ 			msleep(&vp->v_lflag, &vp->v_lock, PVFS, "vflush", NULL);
++			Y83_WAIT("none");
+ 		}
+ 
+ 		if ((vp->v_id != vid) || ISSET(vp->v_lflag, VL_DEAD)) {
+@@ -4359,9 +4376,21 @@
+ 	 * DEXTs.  We're only finished once we've completed the second pass.
+ 	 */
+ 	if (!only_non_system) {
++#if defined(BCM2837)
++		x1e_sd_unmounted_ok = (mounts == 0 && ui.u_errs == 0);
++		x1e_sd_phase("vfs-finished");
++#endif
+ 		vfs_unmountall_finished = 1;
+ 	}
+ }
++
++#if defined(BCM2837)
++int
++x1e_sd_all_unmounted(void)
++{
++	return vfs_unmountall_finished && x1e_sd_unmounted_ok;
++}
++#endif
+ 
+ /*
+  * vfs_shutdown_in_progress --
+@@ -6676,7 +6705,9 @@
+ 				break;
+ 			}
+ 		} else {
++			Y83_WAIT("vnode-iocount");
+ 			msleep(&vp->v_iocount, &vp->v_lock, PVFS, "vnode_drain", NULL);
++			Y83_WAIT("none");
+ 		}
+ 	}
+ 
+--- a/build/xnu-x1e/xnu/bsd/vfs/vfs_syscalls.c
++++ b/build/xnu-x1e/xnu/bsd/vfs/vfs_syscalls.c
+@@ -179,6 +179,13 @@
+ 
+ extern void disk_conditioner_unmount(mount_t mp);
+ 
++#if defined(BCM2837)
++extern void x1e_sd_phase(const char *phase);
++#define Y83_UNMOUNT_STEP(s) do { if (vfs_shutdown_in_progress()) x1e_sd_phase(s); } while (0)
++#else
++#define Y83_UNMOUNT_STEP(s) do {} while (0)
++#endif
++
+ /* struct for checkdirs iteration */
+ struct cdirargs {
+ 	vnode_t olddp;
+@@ -3029,6 +3036,7 @@
+ 	}
+ #endif
+ 
++	Y83_UNMOUNT_STEP("mount-lock");
+ 	mount_lock(mp);
+ 
+ 	/*
+@@ -3066,6 +3074,7 @@
+ 	mp->mnt_realrootvp = NULLVP;
+ 	mount_unlock(mp);
+ 
++	Y83_UNMOUNT_STEP("submounts");
+ 	if (forcedunmount && (flags & MNT_LNOSUB) == 0) {
+ 		/*
+ 		 * Force unmount any mounts in this filesystem.
+@@ -3083,6 +3092,7 @@
+ 	 * bumping mount_generation causes the cached values
+ 	 * to be invalidated
+ 	 */
++	Y83_UNMOUNT_STEP("name-cache");
+ 	name_cache_lock();
+ 	mount_generation++;
+ 	name_cache_unlock();
+@@ -3092,8 +3102,10 @@
+ 	 * Drain makes 'mnt_iterref' -ve so on error exit we need to ensure that
+ 	 * 'mnt_iterref' is reset back to 0 by calling mount_iterreset().
+ 	 */
++	Y83_UNMOUNT_STEP("mount-iterdrain");
+ 	mount_iterdrain(mp);
+ 
++	Y83_UNMOUNT_STEP("mount-writer");
+ 	lck_rw_lock_exclusive(&mp->mnt_rwlock);
+ 	if (withref != 0) {
+ 		mount_drop(mp, 0);
+@@ -3114,15 +3126,18 @@
+ 		}
+ 	}
+ 
++	Y83_UNMOUNT_STEP("io-mount-change");
+ 	IOBSDMountChange(mp, kIOMountChangeUnmount);
+ 
+ #if CONFIG_TRIGGERS
++	Y83_UNMOUNT_STEP("nested-triggers");
+ 	vfs_nested_trigger_unmounts(mp, flags, ctx);
+ 	did_vflush = 1;
+ #endif
+ 	if (forcedunmount) {
+ 		lflags |= FORCECLOSE;
+ 	}
++	Y83_UNMOUNT_STEP("vflush");
+ 	error = vflush(mp, NULLVP, SKIPSWAP | SKIPSYSTEM  | SKIPROOT | lflags);
+ 	if ((forcedunmount == 0) && error) {
+ 		mount_iterreset(mp);
+@@ -3133,6 +3148,7 @@
+ 		goto out;
+ 	}
+ 
++	Y83_UNMOUNT_STEP("fs-unmount");
+ 	error = VFS_UNMOUNT(mp, flags, ctx);
+ 	if (error) {
+ 		mount_iterreset(mp);
+@@ -3143,6 +3159,7 @@
+ 		goto out;
+ 	}
+ 
++	Y83_UNMOUNT_STEP("device-close");
+ 	/* increment the operations count */
+ 	if (!error) {
+ 		OSAddAtomic(1, &vfs_nummntops);
+@@ -3159,6 +3176,7 @@
+ 		vnode_put(devvp);
+ 	}
+ 	lck_rw_done(&mp->mnt_rwlock);
++	Y83_UNMOUNT_STEP("mount-remove");
+ 	mount_list_remove(mp);
+ 	lck_rw_lock_exclusive(&mp->mnt_rwlock);
+ 
+@@ -3203,6 +3221,7 @@
+ 		mp->mnt_lflag &= ~MNT_LWAIT;
+ 		wakeup((caddr_t)mp);
+ 	}
++	Y83_UNMOUNT_STEP("mount-refdrain");
+ 	mount_refdrain(mp);
+ 
+ 	/* free disk_conditioner_info structure for this mount */
