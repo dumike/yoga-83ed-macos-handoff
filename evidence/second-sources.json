@@ -1,0 +1,60 @@
+{
+  "scope": "second 83ED build tree, SHA-256 after CRLF to LF only",
+  "upstream": "b7eb8dd7dd46efda09a0c7af4ad4fec116ba17b6",
+  "files": {
+    "platform": {
+      "tools/stage1-kernel/build_x1e_adt.py": "69585791b4691eedd3f8da8b54a98ac05f25ac09d152ae22580db9af205253b5",
+      "patches/drivers/ArmDTPlatform-x1e-rtc-clock.patch": "1bad2d695486cd4e4589559ca00addfefdd1f97d887271db1be65f8bf4473c16",
+      "build/xnu-x1e/platform/ArmDTPlatform/ArmDTPlatform.cpp": "1d25aa7cd519ca838d7f6c640080b53a0f9c42028bb7298b3f667367245435df",
+      "build/xnu-x1e/xnu/iokit/Kernel/IOPlatformExpert.cpp": "41c9428baf84e39ce08b1a7d3a371e5a84a62beee1702c75fbeab598845fea35",
+      "build/xnu-x1e/xnu/iokit/Kernel/IODeviceTreeSupport.cpp": "ad59e33481df5b0959a1ea9b2a8f495d0fba4b708b71f21a84bf851ccbedb3b1",
+      "build/xnu-x1e/xnu/iokit/Kernel/IONVRAM.cpp": "f295f59b8a55a50f997a64ed66383f5c2452433de84c856491c58fadf465f69e",
+      "build/xnu-x1e/xnu/iokit/Kernel/IONVRAMCHRPHandler.cpp": "1cf2f60fbd4c37bfbdcb6d0a7a4843292d180d423d30425f12202907deb27643",
+      "build/xnu-x1e/xnu/iokit/Kernel/IONVRAMV3Handler.cpp": "34070fc294077f7a6494de3f4d94d97e2b416e4e18ec59cef66edcaaf0ff5677",
+      "build/xnu-x1e/xnu/iokit/Kernel/IORTC.cpp": "abbd83488b249cbbb0ab5adeb7f4d1300bea67190e3e3e2996ccef0b493bf634",
+      "build/xnu-x1e/xnu/iokit/Families/IONVRAM/IONVRAMController.cpp": "8c8f3436c133e63b81bdedf3e1c902bb53909eff4df67037a5bda74965ae0dde",
+      "tools/stage1-kc/native-display/X1EGopDisplay.cpp": "6177a9fc3205681c9eeb8ea38ae29f00834fb12a7caf7e4b0e49675c9fa7dcb9",
+      "tools/stage1-kc/native-display/X1EAppleSmc.h": "7cbaa38b4734f7a27d190322187c559dd23e413cc93ac05d58f0d13bf2ffb582",
+      "tools/stage1-kc/native-display/X1EBattery.h": "edff8ec0a0bcf84dd8a9e188f1c4658ecc91c6d3c58fd56eef365d9d179ae1aa"
+    },
+    "gpu": {
+      "tools/stage1-kc/native-gpu/X1EAdrenoCp.cpp": "a8d2d2e191636fa71f2cfc184c4bdd8d9560a5789457e4f0891b72a6a6687ed2",
+      "tools/stage1-kc/native-gpu/X1EAdrenoGmu.cpp": "866dd953d933748372227294c72ddd7c0ce1db5939ee1fdf5f96db5e8e63971d",
+      "tools/stage1-kc/native-gpu/X1EAdrenoProbe.cpp": "37fef3beca332bf9db7b478624a2937930da9669d6a0f7133bd61316b0505f01",
+      "tools/stage1-kc/native-gpu/X1EAdrenoService.cpp": "edbf0c4aef144c63cd604c4eef4c2f74f53cbc639da7fab0da7552cfde13d65e",
+      "tools/stage1-kc/native-gpu/X1EAdrenoCp.h": "48adadb53bd3b644a610ddb4546192c1f370304092b39b889e7ae4fae28d8dcb",
+      "tools/stage1-kc/native-gpu/X1EAdrenoGmu.h": "b63d41cba0332fcedb0c18716994109bce3b3ac73877d676c6aac432f0402ab4",
+      "tools/stage1-kc/native-gpu/X1EAdrenoPreempt.h": "b177f3db7cc6f2d09a2f0ec8f553852e0272255e81e5983201da9e47aaa25cbd",
+      "tools/stage1-kc/native-gpu/X1EAdrenoService.h": "e8c179e1ef8b45aba4657a61bcb67b42180e2170cc65930b86c2ae1da95f1f04",
+      "tools/stage1-kc/native-gpu/X1EGpuDcvsPolicy.h": "65eee48d582c506fcc180585ae7f348fff3f4ef2ef7d881cbeec1a45be7632b1",
+      "tools/stage1-kc/native-gpu/X1EGpuPageTable.h": "0a98af0712305e78841dfca48339185336772986b7dc36223d32168bc3853921",
+      "tools/stage1-kc/native-gpu/X1EGpuSlumberPolicy.h": "c2cfe6a3002948c1433329cdf87cf802c3bf2135a83e7a827a9e13c5fe212df7",
+      "tools/stage1-kc/native-gpu/X1EGpuTlbBatch.h": "50c17b3a066af0ab572d4a5a3241320c578ec863d2645a9df693de582d65ff7f"
+    },
+    "wifi": {
+      "tools/stage1-kc/native-wifi/X1EWifi.cpp": "f2ba4f0d82e1c1e910f768c6c29a625aa1df67df198a9c5ff4b16b5b56bf38d5",
+      "tools/stage1-kc/native-wifi/X1EWifiAwdl.cpp": "719fbea8436b76c98018e1e52128433d507573f4d43bc867d073e4546c855368",
+      "tools/stage1-kc/native-wifi/X1EWifiProbe.cpp": "32a8c3b0be7ae2b56de8340d7545a4ba5eff88015d3d0c763c4df67ebc4a0a3c",
+      "tools/stage1-kc/native-wifi/X1EWifiAwdl.h": "10f3bdb6a2bb5b47441c6a11c681d564e32e687a8918309a31b704b2bb243e33",
+      "tools/stage1-kc/native-wifi/X1EWifiEthernet.h": "62af16b632a080433fb5c70437f1d1ee015aa0e7d676ea00ae5c352b06b602a6",
+      "tools/stage1-kc/native-wifi/WifiAwdlCore.h": "59439d2bb32cb993d7bff5fad035ea95a83129d99610f853cc45e7b2602c684c",
+      "tools/stage1-kc/native-wifi/WifiAwdlIoucRing.h": "f98e0e3d57cadb38db2bc623a0a41716eac8288299fc9f2b13bf79f31bc8fd7c",
+      "tools/stage1-kc/native-wifi/WifiScan.h": "a75001bed7bdff97a6dc4b7b77246ab5915594df4fce8e80879fca22d2136ad2",
+      "tools/stage1-kc/native-wifi/WifiScanPolicy.h": "f778691fef0ce10e84bcf24cd310a7652fa8efc51d668d7311ea7a5a8df4c504",
+      "tools/stage1-kc/native-wifi/WifiScanResult.h": "32fb2490cf08f46b15863d96dd252a534e5ee66998c7bfd3544ded4bc86ce9b1"
+    },
+    "shutdown": {
+      "tools/stage1-kc/native-display/X1EFastRpcStd.h": "cb648aca411e36a97e3f55abe4c9f56ee61cb95290cf7362459e7443bdf5c36f",
+      "build/xnu-x1e/xnu/bsd/kern/kern_shutdown.c": "03598801cfb109224dcdbb104eda5baeedde2aa1bd8179d442301aa5a4a17ea5",
+      "build/xnu-x1e/xnu/bsd/vfs/vfs_subr.c": "dfd815ebe8a96673c4b63862b47b3bfe4a5dfb27defbf61c7b2c8030e2a2a558",
+      "build/xnu-x1e/xnu/bsd/vfs/vfs_syscalls.c": "6d5c30c6573856f6a69b1095d885ab2b9932266cdda9a487c15f12b0d94c132c",
+      "build/xnu-x1e/xnu/osfmk/arm/arm_init.c": "d9ae7907a47f1e1556afa45d5dff5e7e35ccec6f8a327e986c328e2a8dd50e5d"
+    },
+    "build": {
+      "tools/stage1-kernel/prepare-tree.sh": "c723f60dc257dacd19ca13752a82e0695f99e1ac3a835552242e2128b587bff6",
+      "tools/stage1-kernel/build-xnu-x1e.sh": "86ed8f3dc165934349e13f390e62382a6864a0391a45e0cdc21df5df4f66dbcf",
+      "tools/stage1-kc/build-kc-x1e.sh": "288cadd8b51a66914138bc63cad679235327c207dcac0ffa11511501f1adc957",
+      "tools/stage1-kc/kc_build_x1e.py": "cedc86f1fc1f5d84dc624a7d1f2909cc4df4ebe57373a92ac9daff07434b439f"
+    }
+  }
+}

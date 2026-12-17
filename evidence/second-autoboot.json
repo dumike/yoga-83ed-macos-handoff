@@ -1,0 +1,120 @@
+{
+  "date": "2026-12-18",
+  "scope": "Second 83ED, run 4. Normal restart from Ubuntu after firmware order change. No cold power cycle.",
+  "firmware": {
+    "new_priority": [
+      "internal macOS",
+      "Windows Boot Manager",
+      "Ubuntu USB",
+      "external SSD"
+    ],
+    "other_entries_byte_identical": 4,
+    "boot_next_present": false,
+    "second_efi_sha256_matches": 13,
+    "default": "macos",
+    "timeout_seconds": 20,
+    "windows_esp_identical_during_order_write": true,
+    "windows_esp_file_count": 120,
+    "differing_from_preinstall_before_order_write": [
+      "BCD",
+      "BCD.LOG",
+      "BOOTSTAT.DAT"
+    ],
+    "windows_boot_manager_file_and_entry_match_original": true
+  },
+  "previous_macos_restart": {
+    "mounted_apfs_at_end": 0,
+    "unmountall_system_end": true,
+    "platform_halt_restart": true,
+    "pause_encryption_rolling_thread_warning": 22
+  },
+  "boot": {
+    "automatic_confirmed_by_owner": true,
+    "external_physical_drives": 0,
+    "build": "26C60",
+    "darwin": "27.3.0",
+    "kernel_build_uuid": "FF39219F-706F-3794-9785-40F9EB3CB5E3",
+    "bootargs_with_lf": "990c52ca466a0a3a325d4a4702fb77b9fed693d475cb673f0291227f05c9fe2e",
+    "loaded_kpi_apple_board": [
+      7,
+      67,
+      13
+    ],
+    "verified_loaded_uuids": 87,
+    "installed_files": 113,
+    "cpu": 12,
+    "ram_bytes": 34359738368,
+    "usable_bytes": 31941722112,
+    "apfs_bytes": 890208518144
+  },
+  "desktop": {
+    "points": [
+      1472,
+      920
+    ],
+    "pixels": [
+      2944,
+      1840
+    ],
+    "refresh_hz": 90,
+    "hidpi_2x_modes": 9,
+    "profile": "Display P3",
+    "safe_top": 0,
+    "reserved_top": 30,
+    "tap_behavior": 2,
+    "i2c_clicking": true,
+    "i2c_dragging": true,
+    "i2c_drag_lock": false,
+    "audio_task_exit": 0,
+    "audio_stage": 70,
+    "audio_errors": 0,
+    "sensor_acks": 11,
+    "als_reports": [
+      543,
+      647,
+      678,
+      1152
+    ],
+    "fast_rpc_copy_free_errors": [
+      63,
+      61,
+      0
+    ],
+    "vpu_stage": 20
+  },
+  "wifi_elapsed_seconds": {
+    "attach": 3.90393,
+    "first_auto_attempt": 87.84196,
+    "join_request": 101.3476,
+    "connected": 101.68601,
+    "ipv4_event": 103.16921
+  },
+  "connectivity": {
+    "route": "en0",
+    "https": 200,
+    "private_address_logged_errors": 9,
+    "awdl_timeouts": 0,
+    "awdl_attached": true,
+    "awdl_mode": 4,
+    "awdl_mtu": 1500
+  },
+  "runtime_audit": {
+    "exit_code": 2,
+    "alerts": [
+      "battery health",
+      "platform-name",
+      "reports"
+    ],
+    "early_reports_only": {
+      "sirittsd": 5,
+      "axassetsd": 4
+    },
+    "battery_condition": "Service Recommended",
+    "max_capacity_percent": null,
+    "platform_name_observed": false,
+    "options_nodes": 1,
+    "iortc_observed": false,
+    "early_powerlog_month_day": "12-02",
+    "system_date_month_day": "12-18"
+  }
+}

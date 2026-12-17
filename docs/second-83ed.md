@@ -1,10 +1,12 @@
 # 第二台 83ED 安装手册 · 先选路线，再动磁盘
 
+> **2026-12-18 实机结论**　这台已装好，日常走内置第 1 项，无需重装。先读[实际安装与重启记录](second-install.md)及[缺少的六项源码修改](second-kernel-next.md)。下文保留当时拟定的从零安装路线。第 3 项在第二台两次未能进入可用桌面，第 2 项未验，不能当作已通过的回退。
+
 > **新装时把关机修复编进主内核。** 第一台只延长到 90 秒后仍卡在 Data 卸载并自动复位，换内核后才取得[新的关机通过记录](26c60-shutdown-fix.md)。先用新目录生成九份文本，执行[主内核补丁检查](#shutdown)和[音频与环境光检查](#audio)。旧五文件工具包、旧外盘、版本号相同或菜单已有 90 秒参数，都不足以确认这两份补丁在运行。
 
 [首页](../README.md) · [构建与装配命令](build-26c60.md) · [第一台最新验收](26c60-shutdown-fix.md) · [仍有的差距](upstream-gap.md) · [原作者安装指南](https://github.com/sqlsec/Snapdragon-Hackintosh/blob/b7eb8dd7dd46efda09a0c7af4ad4fec116ba17b6/docs/zh-CN/install.md)
 
-适用机型为 Lenovo Yoga Slim 7x Gen 9 / YOGA Air 14s 骁龙版 **83ED、X1E-78-100、32 GiB、2944 × 1840 OLED**。目标是内置 26C60、Darwin 和 KPI 27.3.0、32 GiB、高地址窗口、原生 Adreno、90 Hz、2×、Display P3、无胶囊且保留两种提示，另有可验证的回退。第二台尚未实装，不能把第一台的结果当成第二台的成绩。
+适用机型为 Lenovo Yoga Slim 7x Gen 9 / YOGA Air 14s 骁龙版 **83ED、X1E-78-100、32 GiB、2944 × 1840 OLED**。目标是内置 26C60、Darwin 和 KPI 27.3.0、32 GiB、高地址窗口、原生 Adreno、90 Hz、2×、Display P3、无胶囊且保留两种提示，另有可验证的回退。第二台在新建的 p7 使用[本机独立菜单](../config/second-26c60/y83top.toml)。原模板和最终默认入口不同。
 
 ## 一、两块盘都能复用
 
@@ -109,7 +111,7 @@ tart create yoga2-26c60 --from-ipsw UniversalMac_27.3_26C60_Restore.ipsw --disk-
 进入[构建与装配命令](build-26c60.md#kit)。第二台需要自己的 `machine.env`、System 与卷组 UUID、真实安全 LBA、信任缓存来源、内核集合、原始设备树及全高副本。用自己的固件目录，保留已验证的两处无线适配、图形修复和音频初始化条件。
 
 - **已有本机系统**时先找回这台的身份和原配置，核对当前分区边界后使用。不要随意重抽序列号。现有回退、原固件项和正常工作的驱动全部保留。
-- **从零安装**时准备 26C60 主包和针对第二台重建的 `legacy` 包。新菜单首先默认 CPU 60 Hz，再分别试 legacy 原生 90 Hz 和 26C60。使用现成的第二台专用外接包时，若已经实测过这些步骤，可直接做内容核验。
+- **从零安装**时准备 26C60 主包和针对第二台重建的 `legacy` 包。原始模板默认 CPU 60 Hz。第二台经验证的日常菜单为 `after-acceptance.toml`，默认第 1 项。不要拿首启模板覆盖已验证的菜单。使用现成的第二台专用外接包时，若已经实测过这些步骤，可直接做内容核验。
 - 不直接复制第一台 `Y83TOP.efi` 目录、`kc-b38`、`kc-26`、设备树、ADSP 目录、分区镜像或 GPT。菜单文本可以参考，二进制来源、身份和磁盘边界必须能追溯。
 
 <a id="shutdown"></a>
@@ -133,7 +135,7 @@ python3 -B "$HANDOFF/tools/verify-shutdown.py" --kc "$COPY/EFI/UniXNU/Payloads/k
 2. 仅挂载核对过的**第二台独立 ESP**，再次用 `findmnt` 确定不是 Windows ESP、Ubuntu U 盘或移动盘。只放核准的新文件，先放配套文件，最后切菜单。同步、卸载、只读重挂，用部署前清单逐项核对。对卸载的 FAT 分区可运行 `sudo fsck.fat -n "$ESP"`。若出现错误，停止引导试验。
    - 在只读回挂的 `EFI/` 上一层重复[主内核检查](#shutdown)。核对 SHA-256、UUID、菜单实际指向和回退清单。仅升级现有主项时，只有逐一核实设备树、全高副本、信任缓存和 GPU 附件不变才可只换 `kc-26.macho`。配套文件已变时按同次构建成套核验，保留可启动旧包。
 3. 新装才需在固件里登记独立入口。使用 `efibootmgr --create-only`，参数为第二台实际内盘、独立 ESP 分区号、新的可辨识名称和 `\EFI\UniXNU\Y83TOP.efi`。读回 `sudo efibootmgr -v`，核准路径和原顺序后用 `--bootnext` 指定本次新编号。**不要套用第一台的 Boot 编号。** 若本机已经有正确入口，无需重建。自定义菜单别用上游面向 `unixnu.toml` 的自动部署脚本覆盖。
-4. 关闭停在外盘目录的终端，推出移动盘两个卷并拔盘。Live 关机或重启时按提示移除 Ubuntu U 盘。新装先试第 3 项 CPU 回退，再验证第 2 项 legacy 全高，最后验证第 1 项 26C60。首次选择用 F12，无需为了换菜单里的项反复进 Ubuntu。黑屏时回原入口或恢复环境，不盲改 Windows 引导。
+4. 关闭停在外盘目录的终端，推出移动盘两个卷并拔盘。Live 关机或重启时按提示移除 Ubuntu U 盘。本机用第 1 项 26C60。前两轮第 3 项分别遇到 watchdogd 退出和只更新光标区域的问题。先离线核对 launchd 覆盖项、WindowServer 两种压缩偏好、色深和电量轮询。注意停用 watchdogd 会减少一项用户态卡死监测。黑屏时回原入口或恢复环境，不盲改 Windows 引导。
 5. **下方音频核对与第七节实测通过后**，再将 `after-acceptance.toml` 作为 `y83top.toml` 核验后替换，并把新入口置为日常首选，保留 Windows 和所有原回退。若固件和磁盘保护要求回 Ubuntu，把变更合并到同一次维护。最后拔掉所有外设自动开机，再核对版本。全新第二台需要独立验证，不能承诺一次重启。新系统部署完成后恢复原有 Windows 保护策略。
 
 <a id="audio"></a>
@@ -152,8 +154,8 @@ bash "$HANDOFF/tools/test-profiles.sh" "$KIT/yoga83ed-audio-awdl"
 | --- | --- | --- |
 | 第 1 项，迁移基线 | `f4260a6f` | 内屏可用 |
 | 第 1 项，本次推荐的 90 秒超时 | `990c52ca` | 内屏可用。关机超时与 90 Hz 刷新率分开设置 |
-| 第 2 项，legacy 90 Hz | `f5ebbdfe` | 内屏回退可用 |
-| 第 3 项，CPU 60 Hz | `6a08fd5a` | 仅恢复。不应借此放宽脚本检查 |
+| 第 2 项，legacy 90 Hz | `f5ebbdfe` | 音频脚本接受该参数，第二台的回退桌面尚未验证 |
+| 第 3 项，CPU 60 Hz | `6a08fd5a` | 两次启动没有可用桌面。不要放宽脚本检查 |
 | 第 4 项，外屏 DP | `3c32edf0` | 进入 DP 分支，另测实物外屏 |
 
 **2．备齐本机输入。** 先完成[构建说明中的音频与显示服务](build-26c60.md)，核实 HAL、CoreAudio、`x1e-display-ready.sh` 和两份 ADSP 文件。用第二台专属副本运行 `python3 -B "$HANDOFF/tools/sensor-copy.py" "$SENSOR_SOURCE" "$SENSOR_OUTPUT"`，输入是 62 份原始传感器文件所在目录，输出必须是尚不存在的新目录。若原始版本不同或已转换，停下查差异。不要覆盖第一台资料、修改 Windows 原件或把未处理的目录直接投入使用。

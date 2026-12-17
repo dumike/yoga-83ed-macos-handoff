@@ -1,0 +1,180 @@
+{
+  "date": "2026-12-18",
+  "scope": "Second 83ED. Internal main entry. Run 3 before the permanent boot order change.",
+  "board": "83ED",
+  "upstream": "b7eb8dd7dd46efda09a0c7af4ad4fec116ba17b6",
+  "handoff": "24ee55fcfb556acbcc92f4b7bf893c0dd1723051",
+  "droidvm": "524d27bf57ae92375aa39e3a81e11727c08973ff",
+  "os": "26C60",
+  "darwin": "27.3.0",
+  "kernel_build_uuid": "FF39219F-706F-3794-9785-40F9EB3CB5E3",
+  "kernel_sha256": "e835ccf7d5470ef499561a7825c4a32174266cbeda243c20c3d4ac317415c536",
+  "bootargs_with_lf": "990c52ca466a0a3a325d4a4702fb77b9fed693d475cb673f0291227f05c9fe2e",
+  "internal_efi_sha256": {
+    "EFI/UniXNU/Drivers/Y83B7.efi": "757295ef4414bc74a0b907b6f78047f02786273af5a867611704ef1a1a9b4d42",
+    "EFI/UniXNU/Payloads/kc-26.macho": "e835ccf7d5470ef499561a7825c4a32174266cbeda243c20c3d4ac317415c536",
+    "EFI/UniXNU/Payloads/kc-26.macho.adt": "f4dc4e07f327769982cf31145e2ba47f05831ffc6d384d043c11f8570b61f1a5",
+    "EFI/UniXNU/Payloads/kc-26.macho.gpuaddon": "a605d92e626eb281c23ecaf28a26f059a10e8c99c240a6324c9a28a6e291933e",
+    "EFI/UniXNU/Payloads/kc-26.macho.trustcache": "469a677af33f5b970768fa6e09a3da27a6eb81e2ab502268deefbf34c8afd971",
+    "EFI/UniXNU/Payloads/kc-26.macho.zro": "1d19800408e0202d59912ebe5508ca02e242b453c8fcaca7799a4a2f760d509f",
+    "EFI/UniXNU/Payloads/kc-b7.macho": "d41b01005df73d398838df87a6af8bf046a0b7bbcade0ac4f5f5d48a5cc4f213",
+    "EFI/UniXNU/Payloads/kc-b7.macho.adt": "be4f4efe6eed7f4d8f25722b53df511b13d17c1917ccc4b7fea2318228176db5",
+    "EFI/UniXNU/Payloads/kc-b7.macho.gpuaddon": "a605d92e626eb281c23ecaf28a26f059a10e8c99c240a6324c9a28a6e291933e",
+    "EFI/UniXNU/Payloads/kc-b7.macho.trustcache": "469a677af33f5b970768fa6e09a3da27a6eb81e2ab502268deefbf34c8afd971",
+    "EFI/UniXNU/Payloads/kc-b7.macho.zro": "e50cb3632ce5bc2d05c25fde370ee6da4bcfbe0e1b91cc6ed68ac5cb33a8ec6f",
+    "EFI/UniXNU/Y83TOP.efi": "fd1d74420ec9d09a349c43279b073cfd400b9842a50c6008a394f1a19194829b",
+    "EFI/UniXNU/y83top.toml": "021d30853c2f1df535de1b8bfc5c744d7586162388de6390d250ad4b8e81aa51"
+  },
+  "install": {
+    "blank_chunks_verified": 194,
+    "system_bytes_before": 51539607552,
+    "capacity_bytes": 890208518144,
+    "isc_mib": 501,
+    "esp_mib": 1024,
+    "windows_gpt_entries_preserved": 4,
+    "first_attempt_panic": "watchdogd",
+    "second_attempt": "cursor updates only",
+    "third_attempt": "desktop and Wi-Fi",
+    "default_entry": "macos",
+    "initial_firmware_preference": "Windows first, BootNext only"
+  },
+  "loaded": {
+    "kpi_27_3_0": 7,
+    "apple_kexts": 67,
+    "board_kexts": 13,
+    "uuid_matches_own_kc": 87,
+    "same_names_versions_as": "26c60-internal.json#loaded_without_usb",
+    "matches_first_kernel_binary": false,
+    "trusted_modules": 3,
+    "apple_input_uuid_matches": 93,
+    "nonoverlapping_segments": 440
+  },
+  "desktop": {
+    "cpu_count": 12,
+    "ram_bytes": 34359738368,
+    "usable_bytes": 31941722112,
+    "verified_files": 113,
+    "sensor_files": 62,
+    "upstream_services": 7,
+    "scale": 2,
+    "px": [
+      2944,
+      1840
+    ],
+    "pt": [
+      1472,
+      920
+    ],
+    "refresh_hz": 90,
+    "colorspace": "Display P3",
+    "top_inset": 0,
+    "desktop_top": 30,
+    "hidpi_presets": 9,
+    "tap_behavior_before": 0,
+    "tap_behavior_after": 2,
+    "device_click": true,
+    "device_drag": true,
+    "drag_lock": false,
+    "horizontal_swipe": 2,
+    "metal_formats": [
+      80,
+      552,
+      554
+    ],
+    "app_launch_min_seconds": 33,
+    "apps_quit_normally": [
+      "Photos",
+      "Weather"
+    ],
+    "audio_stage": 70,
+    "audio_run_count": 1,
+    "audio_exit": 0,
+    "period_errors": 0,
+    "sensor_replies": 11,
+    "sensor_requests": 11,
+    "sensor_errors": 0,
+    "als_reports_3s": [
+      13759,
+      13790
+    ],
+    "fastrpc_ro": [
+      63,
+      61,
+      0
+    ],
+    "awdl_attached": true,
+    "https": [
+      200,
+      200,
+      200
+    ]
+  },
+  "health": {
+    "charge_thresholds": [
+      100,
+      95
+    ],
+    "cycle_count": 2,
+    "raw_full": 9067,
+    "design": 9067,
+    "max_capacity_percent": null,
+    "system_condition": "Service Recommended",
+    "nvram_write_status": "0xe00002ca",
+    "sample_rows": [
+      1,
+      2,
+      3
+    ],
+    "ui_rows": [
+      2,
+      5,
+      7
+    ],
+    "powerlog_cpu_seconds": 0.98,
+    "powerlog_wall_seconds": 1033
+  },
+  "wifi_elapsed_seconds": {
+    "attach": 3.8562,
+    "first_auto_attempt": 87.13472,
+    "join_request": 138.8862,
+    "connected": 139.17799,
+    "ipv4_event": 142.42534,
+    "assisted_first_join": true
+  },
+  "alerts": {
+    "reports_at_last_pre_reboot_read": {
+      "SiriPreferenceExtension": 1,
+      "sirittsd": 17,
+      "axassetsd": 17
+    },
+    "private_address_errors_observed": 8,
+    "amfi_unassigned_warnings": 8,
+    "platform_name_observed": false,
+    "rtc_service_observed": false,
+    "observed_options_nodes": 1
+  },
+  "pending_first_machine_delta": [
+    "platform-name",
+    "options",
+    "IORTC",
+    "GPU timeout recovery",
+    "Wi-Fi scan cache",
+    "AWDL negotiation"
+  ],
+  "not_verified": [
+    "second machine cold boot",
+    "Windows boot",
+    "legacy recovery GUI",
+    "shutdown from Apple menu",
+    "9 GiB write and read",
+    "speaker listening",
+    "mic recording",
+    "AirDrop transfer",
+    "Bluetooth pairing",
+    "external displays",
+    "hardware codecs",
+    "sleep",
+    "NPU",
+    "CMIO camera"
+  ]
+}
