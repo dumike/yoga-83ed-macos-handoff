@@ -8,7 +8,7 @@ from pathlib import Path
 
 if len(sys.argv) != 3:
     raise SystemExit("Usage: python3 tools/prepare-hidpi.py BOARD_CHECKOUT NEW_OUTPUT_DIRECTORY")
-revision = "3563c007c6de461a9c6899f8e0ffe091dbd8e971"
+revision = "b7eb8dd7dd46efda09a0c7af4ad4fec116ba17b6"
 script = subprocess.check_output(["git", "-C", sys.argv[1], "show",
                                   revision + ":tools/perf-suite/hidpi-override.sh"])
 snippet = script.split(b"<<'PY'\n", 1)[1].split(b"\nPY\n", 1)[0]

@@ -89,11 +89,11 @@ def profiles(data):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("adt", type=Path, help="private kc-b38.macho.adt or kc-m34.macho.adt")
+    parser.add_argument("adt", type=Path, help="private kc-26, kc-b7, kc-b38 or kc-m34 .macho.adt")
     parser.add_argument("--dest", type=Path, help="new private directory outside this checkout")
     args = parser.parse_args()
     f = args.adt
-    require(f.name in ("kc-b38.macho.adt", "kc-m34.macho.adt"), "Unexpected KC filename")
+    require(f.name in ("kc-26.macho.adt", "kc-b7.macho.adt", "kc-b38.macho.adt", "kc-m34.macho.adt"), "Unexpected KC filename")
     require(f.is_file() and f.stat().st_size <= 2**20, "Expected a small regular ADT file")
     raw = f.read_bytes()
     top, zero = profiles(raw)

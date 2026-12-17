@@ -1,0 +1,22 @@
+SPDX-License-Identifier: GPL-2.0-or-later
+Local CPU renderer change for Yoga 83ED, published 2026-12-17.
+Base and licensing: https://github.com/AFK-surf/xnulinux/tree/v2026.12.6/gpu/xnu-cpu-metal
+License: https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
+
+--- a/gpu/xnu-cpu-metal/src/xnu-m2v-bridge/src/lib.rs
++++ b/gpu/xnu-cpu-metal/src/xnu-m2v-bridge/src/lib.rs
+@@ -856,7 +856,13 @@
+         true => (info.blocks_across.max(2), info.blocks_down.max(2)),
+         false => (info.blocks_across, info.blocks_down.max(1)),
+     };
+-    let row = across * info.bytes_per_block;
++    // RGB10A8_2P_XR10 and its sRGB variant report two bytes per block.
++    // CPU copies transfer only the four-byte colour word for each texel.
++    let copy_bytes = match format {
++        550 | 551 => 4,
++        _ => info.bytes_per_block,
++    };
++    let row = across * copy_bytes;
+     let pitch = if bytes_per_row == 0 || pvrtc { row } else { bytes_per_row };
+     let image = pitch * (rows - 1) + row;
+     let step = if bytes_per_image == 0 { pitch * rows } else { bytes_per_image };

@@ -98,4 +98,4 @@ for group, prefixes, extra in (
         check(sha((cmd.removesuffix(" y83-panel=2") + "\n").encode()) == au["active_args_sha256_with_lf"], "args")
     print(f"OK {group}: {len(record)} selected files in private copy")
 print("OK historical evidence and manifests. The external trial recorded W8A8 and Q4 conversion errors.")
-print("Internal default stayed legacy. No running kernel or NPU was tested by this script.")
+print("Historical external trial only. For the current internal record run tools/verify-26c60.py.")

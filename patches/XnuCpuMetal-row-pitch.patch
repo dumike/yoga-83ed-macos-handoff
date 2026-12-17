@@ -1,0 +1,31 @@
+SPDX-License-Identifier: GPL-2.0-or-later
+Local CPU renderer change for Yoga 83ED, published 2026-12-17.
+Base and licensing: https://github.com/AFK-surf/xnulinux/tree/v2026.12.6/gpu/xnu-cpu-metal
+License: https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
+
+--- a/gpu/xnu-cpu-metal/src/xnu-cpu-metal-bundle/XnuCpuMetalPlugin.mm
++++ b/gpu/xnu-cpu-metal/src/xnu-cpu-metal-bundle/XnuCpuMetalPlugin.mm
+@@ -568,11 +568,18 @@
+     if (!base || bpr == 0) return false;
+     if (rootBase && allocSz > 0) {
+         uintptr_t r = (uintptr_t)rootBase, b = (uintptr_t)base;
+-        if (b < r || (b - r) + bpr * (size_t)height > allocSz) {
+-            // Clamp to unaligned width*bpp if padded bpr slightly exceeds allocSz on last row.
+-            size_t minBpr = (size_t)width * xcmPixelFormatBpp(fmt);
+-            if (b < r || (b - r) + minBpr * (size_t)height > allocSz) return false;
+-        }
++        if (b < r || b - r > allocSz) return false;
++        size_t rowLimit = (allocSz - (b - r)) / (size_t)height;
++        if (bpr > rowLimit) {
++            // Some Apple surfaces report bytes for a tile row covering 16 scanlines.
++            // This CPU renderer stores linear pixels. Match the actual aligned row
++            // rather than passing the tile pitch on to the copy and diagnostic scan.
++            size_t bpp = xcmPixelFormatBpp(fmt);
++            if (!bpp || width > (SIZE_MAX - 63u) / bpp) return false;
++            size_t linear = ((size_t)width * bpp + 63u) & ~(size_t)63u;
++            if (linear > rowLimit || (bpr & 15u) || (bpr >> 4u) != linear) return false;
++            bpr = linear;
++        }
+     }
+     *outBase = base;
+     *outBpr = bpr;

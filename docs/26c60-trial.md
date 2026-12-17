@@ -1,15 +1,17 @@
 # 26C60 外接实机验收与换机接手
 
+> **迁移前的历史记录。** 内置第 1 项已升级并独立启动。请从[内置验收](26c60-internal.md)和[当前任务](next.md)继续。下文的外接第 4 项与旧内置摘要仅供追溯，无需再次迁移。
+
 2026 年 12 月 17 日上午。第一台 Yoga 83ED 沿用同一系统盘，仅更换维护电脑。[构建和回退记录](2026-12-17.md) · [文件摘要](../evidence/b7eb8dd.json) · [实测摘要](../evidence/26c60-trial.json)
 
-## 当前状态
+## 外接测试结束时的状态
 
 - 512 GB USB 盘已执行同步和普通推出，系统返回成功，FAT32 与 NTFS 卷均已从挂载列表消失。已关闭远程维护会话。关机由机主操作，未远程观察关机结果。
 - 机内第一项 `Full height - b7eb8dd (default)` 仍加载 `kc-b7.macho`。保留 32 GiB、全高、两份 83ED Wi-Fi 修复和已安装的照片、天气插件。固件顺序沿用 macOS、Windows、旧内存回退。此次未写内置 EFI、Windows、BootOrder 或 BootNext。
 - 已成功从 F12 的 SKHynix 512 GB 外接硬盘进入 `Yoga 83ED USB - 32 GiB`，第 4 项标题为 `26C60 - 27.3 - Full height + NPU`。该盘倒计时仍选第 2 项。**内置第 4 项 Previous test - subtype 1986 会带回药丸。** 外接第 5 项对照组未启动。
 - 维护电脑无需复制 Apple 系统、密钥或固件。使用原外接盘保存的这台 Yoga 的成品和仓库摘要即可核对。不要用别台机器的引导文件。SSH 连接应重新核对主机指纹。
 
-## 下一次维护
+## 当时拟定的下一次维护（现已完成）
 
 目标为这台 Yoga 不接外盘时自动进已实测的全高 27.3 内核。系统盘已经是 26C60。先检查 `sysctl kern.osversion kern.osrelease hw.memsize hw.memsize_usable`。单看系统版本无法区分内置与外接。
 
