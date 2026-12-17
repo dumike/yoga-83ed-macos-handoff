@@ -1,25 +1,26 @@
 # Yoga Slim 7x 83ED · macOS 27.3 交接
 
-**2026-12-17 更新｜第一台已从内置 SSD 默认启动 26C60。** 512 GB 移动硬盘已安全推出。开机等倒计时选第 1 项即可。机主确认已进入桌面并连上 Wi-Fi。无需再进 Ubuntu 做这次迁移。
+**2026-12-17 下午更新｜第一台已正常关机。** 苹果菜单关机后，机主确认电源灯熄灭，未再自动开机。本次实测 1 次。无需为复核再开机。下次正常启动先[查音频与传感器启动脚本和 APFS 记录](docs/26c60-shutdown.md#follow-up)。
 
-| 现在要做的事 | 入口 |
+| 任务 | 入口 |
 | --- | --- |
-| 从另一台电脑接手 | [本次改动、验收和回退](docs/26c60-internal.md) · [接下来的顺序和通过条件](docs/next.md) |
-| 核对作者已做的功能 | [逐项差距、来源与证据](docs/upstream-gap.md) · [固定上游 b7eb8dd](https://github.com/sqlsec/Snapdragon-Hackintosh/tree/b7eb8dd7dd46efda09a0c7af4ad4fec116ba17b6) |
-| 给第二台同型号电脑装机 | [两块盘的复用方法与从零安装步骤](docs/second-83ed.md) · [生成第二台的文本模板](tools/prepare-second.py) |
-| 检查本次迁移记录 | [内置主菜单](config/26c60/y83top.toml) · [34 个文件的摘要和加载项](evidence/26c60-internal.json) · [只读校验器](tools/verify-26c60.py) |
+| 从另一台电脑接手 | [关机证据、启动项整理、验收和回退](docs/26c60-shutdown.md) · [下一步](docs/next.md) |
+| 核对第一台当前版本 | [主菜单](config/26c60-shutdown/y83top.toml) · [两次文件差异及验收](evidence/26c60-shutdown.json) · [只读校验器](tools/verify-shutdown.py) |
+| 追溯迁移基线 | [26C60 迁入内置](docs/26c60-internal.md) · [当时的 34 个文件](evidence/26c60-internal.json) |
+| 核对作者已做的功能 | [上游差距及后续变化](docs/upstream-gap.md) · [固定上游 b7eb8dd](https://github.com/sqlsec/Snapdragon-Hackintosh/tree/b7eb8dd7dd46efda09a0c7af4ad4fec116ba17b6) |
+| 给第二台同型号电脑装机 | [两块盘的复用方法与从零安装步骤](docs/second-83ed.md) · [生成迁移基线文本模板](tools/prepare-second.py) |
 
 ## 第一台的启动和回退
 
 | 场景 | 选择 |
 | --- | --- |
-| 日常开机 | 内置第 1 项 `Full height - 27.3 26C60 (default)`，`kc-26`，Darwin 和 7 个 KPI 均为 27.3.0 |
-| 新版异常 | 同菜单第 2 项 `Full height - verified fallback`，独立的 `kc-b38`，保留无胶囊全高屏 |
-| 顶层菜单异常 | F12 选 `Yoga 83ED RAM trial`。另有外屏、CPU 60 Hz 和早期 8 GiB 恢复路径。Windows Boot Manager 仍排固件第二位 |
+| 日常开机 | 固件第一项 `Yoga 83ED - macOS 27.3`。内置 UniXNU 倒计时 10 秒，默认第 1 项 `macOS 27.3  (32 GB, 90 Hz)`，`kc-26` |
+| 默认内核异常 | 同一菜单第 2 项 `macOS  (previous kernel, 90 Hz)`，独立 `kc-b38`，保留无胶囊全高屏和旧超时值 |
+| Windows | F12 选 Windows Boot Manager，仍为固件第二项。旧 RAM trial 和 8 GiB 已从启动顺序收起，文件保留 |
 
-**不要按移动硬盘的编号选内置项。** 外接第 4 项的内容已迁入内置第 1 项。内置第 4 项是旧显示对照，会重新出现胶囊。两个旧回退菜单仍使用 [y83ram.toml](config/panel34/y83ram.toml) 和 [unixnu.toml](config/panel34/unixnu.toml)。该目录里的旧 `y83top.toml` 已退役。
+**内置菜单只列两项 macOS。** 早先外盘第 4 项已迁入，随后内置主内核单独更新。请按名称辨认。此次关机维护只整理菜单和固件启动项，使用作者提供的超时参数，将主项关机和重启共用的看门狗上限从 15 秒改为 90 秒。正常关机无需等满 90 秒，数据卷卸载延迟原因仍待查。
 
-本次读回 12 核、32 GiB、内屏 2944 × 1840、200%（1472 × 920 点）、90 Hz、Display P3、顶部安全区 0 点。未接盘加载 87 项，接回后 92 项，差值已对上。**仍需跟进电池健康和限充、联网耗时和私有地址、NPU 精度、广色域下的深色帧缓冲与外设实测。** 冷启动留到下次正常开机观察。
+16:03 已核对 26C60、12 核、32 GiB、内屏 2944 × 1840、200%（1472 × 920 点）、90 Hz、Display P3、顶部安全区 0 点和 Wi-Fi IPv4。**新参数改变了音频与传感器脚本检查的摘要。** [兼容补丁](patches/26c60-shutdown-audio.patch)仅在副本验证，尚未装机。NPU 安装和复测继续暂停。
 
 ## 在维护电脑复核
 
@@ -28,11 +29,12 @@
 ```sh
 git clone https://github.com/dumike/yoga-83ed-macos-handoff.git
 cd yoga-83ed-macos-handoff
+python3 -B tools/verify-shutdown.py
 python3 -B tools/verify-26c60.py
 python3 -B tools/verify.py
 ```
 
-Windows 可用 `py -3.13` 代替 `python3`。第一条检查迁移的公开记录，第二条还检查早期基线和文件校验和。只有传入[对应的私有副本](docs/26c60-internal.md#verify)才会比对实际文件。这些命令不会连接 Yoga 或启动系统。
+Windows 可用 `py -3.13` 代替 `python3`。三条校验命令依次检查当前关机记录、历史迁移基线及仓库校验和。核对实际文件时区分[当前私有副本](docs/26c60-shutdown.md#从维护电脑复查)和[迁移时副本](docs/26c60-internal.md#verify)。这些命令不会连接 Yoga 或启动系统。
 
 ## 版本索引
 

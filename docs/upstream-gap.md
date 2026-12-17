@@ -1,5 +1,7 @@
 # 第一台和原作者还差什么
 
+> **下表记录迁移时的对照。** [下午的增量记录](26c60-shutdown.md)优先。Siri 设置页、平台名、电池显示及无线计时已有新实测。主项使用作者 0020 提供的超时开关，本机取 90 秒，已通过一次关机。旧音频脚本尚未适配新参数，NPU 暂停。私有地址、约一分钟的启动等待、日常冻屏与数据卷卸载慢仍未解决。
+
 **核对日期 2026-12-17，Yoga Slim 7x 83ED，32 GiB。** 以 [sqlsec/Snapdragon-Hackintosh 的 b7eb8dd](https://github.com/sqlsec/Snapdragon-Hackintosh/tree/b7eb8dd7dd46efda09a0c7af4ad4fec116ba17b6) 为界，交叉看了[支持表](https://github.com/sqlsec/Snapdragon-Hackintosh/blob/b7eb8dd7dd46efda09a0c7af4ad4fec116ba17b6/README.md#硬件支持)、[安装说明](https://github.com/sqlsec/Snapdragon-Hackintosh/blob/b7eb8dd7dd46efda09a0c7af4ad4fec116ba17b6/docs/zh-CN/install.md)、[分阶段实测](https://github.com/sqlsec/Snapdragon-Hackintosh/blob/b7eb8dd7dd46efda09a0c7af4ad4fec116ba17b6/docs/zh-CN/benchmarks.md)、板级脚本、作者回复和第一台的实际启动记录。作者的成果分属多个构建，不能当成某一份镜像的完整验收。
 
 **最值得先做的是电池健康显示和限充策略。** 上游已给出冷启动成功的样例，本机读数仍有差异。其后是无线隐私、联网等待、NPU 数值误差。其余较多是缺少相同条件的测试。下文用“本次”表示内置 26C60 启动，用“早前”标明来源不同的结果。

@@ -1,5 +1,7 @@
 # 第二台 83ED 安装手册 · 先选路线，再动磁盘
 
+> **下列模板仍对应迁移基线。** 第一台后来更换了主内核并[更新关机参数和启动顺序](26c60-shutdown.md)。第二台不要直接复制第一台的固件编号、私有包或只换菜单。若要复用超时参数，先确认目标内核含作者 0020、引导参数长度与 GPU 默认值，再按第二台实际生效参数校验音频脚本摘要，独立测试关机。第一台脚本补丁尚未实机验收。
+
 [首页](../README.md) · [构建与装配命令](build-26c60.md) · [第一台的验收标准](26c60-internal.md) · [仍有的差距](upstream-gap.md) · [原作者安装指南](https://github.com/sqlsec/Snapdragon-Hackintosh/blob/b7eb8dd7dd46efda09a0c7af4ad4fec116ba17b6/docs/zh-CN/install.md)
 
 适用机型为 Lenovo Yoga Slim 7x Gen 9 / YOGA Air 14s 骁龙版 **83ED、X1E-78-100、32 GiB、2944 × 1840 OLED**。目标是内置 26C60、Darwin 和 KPI 27.3.0、32 GiB、高地址窗口、原生 Adreno、90 Hz、2×、Display P3、无胶囊且保留两种提示，另有可验证的回退。第二台尚未实装，不能把第一台的结果当成第二台的成绩。

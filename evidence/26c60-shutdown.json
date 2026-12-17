@@ -1,0 +1,88 @@
+{
+  "date": "2026-12-17",
+  "scope": "First Yoga 83ED only, internal boot, Shanghai time. No external disks at desktop.",
+  "base": "26c60-internal.json",
+  "base_count": 34,
+  "earlier_kernel_update": {
+    "EFI/UniXNU/Payloads/kc-26.macho": "f03e9413a749cc681735eeae8c3c4cf9a75628fca03cc94113911d2453d336a5"
+  },
+  "shutdown_update": {
+    "EFI/UniXNU/y83top.toml": "0ad1eb83a03a086d0ae6403942f085550a5f751318df7c6845b31d651aa13bfd"
+  },
+  "verification": {
+    "fat_tables_equal": true,
+    "unchanged_files_in_shutdown_update": 33,
+    "gpt_unchanged": true,
+    "uefi_edits": [
+      "Boot0004 label",
+      "BootOrder"
+    ],
+    "uefi_first_two": [
+      "Yoga 83ED - macOS 27.3",
+      "Windows Boot Manager"
+    ],
+    "boot_order_before": [
+      "0004",
+      "0001",
+      "0003",
+      "0002",
+      "0005",
+      "0000"
+    ],
+    "boot_order_after": [
+      "0004",
+      "0001",
+      "0005",
+      "0000"
+    ]
+  },
+  "profile": {
+    "menu_timeout_s": 10,
+    "shutdown_timeout_s": 90,
+    "arg_bytes_before": 1004,
+    "arg_bytes_after": 1010,
+    "old_bootargs_sha256_with_lf": "f4260a6f234d586b95a9f2db05bcae6d0f457af0cfff597acaa95c438d7fbd14",
+    "bootargs_sha256_with_lf": "990c52ca466a0a3a325d4a4702fb77b9fed693d475cb673f0291227f05c9fe2e",
+    "panel": 2,
+    "gpu_slumber": 0
+  },
+  "before": {
+    "intent": "RB_HALT",
+    "timeout_s_from_kernel_entry": 15,
+    "last_phase": "vfs_unmountall_2",
+    "last_mount": "/System/Volumes/Data",
+    "action": "PSCI SYSTEM_RESET",
+    "reason_for_delay": "unknown"
+  },
+  "acceptance": {
+    "boot_local": "16:03",
+    "build": "26C60",
+    "cpu_count": 12,
+    "memory_gib": 32,
+    "display_pixels": [
+      2944,
+      1840
+    ],
+    "display_points": [
+      1472,
+      920
+    ],
+    "hz": 90,
+    "color": "Display P3",
+    "safe_top_pt": 0,
+    "reserved_top_pt": 30,
+    "wifi_ipv4": true,
+    "shutdown_local": "16:06",
+    "method": "Apple menu",
+    "owner_confirmed_power_light_off": true,
+    "owner_saw_auto_start": false,
+    "passed_poweroffs_observed": 1,
+    "clean_apfs_unmount": "pending next natural boot"
+  },
+  "audio_guard": {
+    "last_verified_sha256": "331316113d65ed26e00835156eb79b0ebf7c8fc34735c7c9ba2da3dad08d4383",
+    "candidate_sha256": "c345a5bf24eb2e357ea3765e187e0537e916d3991b6fedb0e5a1bbec215c80c6",
+    "candidate_installed": false,
+    "on_device_check": "pending"
+  }
+}
