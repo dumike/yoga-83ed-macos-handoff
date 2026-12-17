@@ -4,7 +4,8 @@
 
 | 任务 | 入口 |
 | --- | --- |
-| 最新实测 | [复发原因、内核修复和验收](docs/26c60-shutdown-fix.md) · [两份补丁与回归程序](patches/26c60-shutdown/) · [脱敏读数](evidence/26c60-shutdown-fix.json) |
+| 登录密码更改失败（5103） | [管理员已成功改密一次，临时标记已撤回](docs/26c60-login-password.md) · [脱敏验收记录](evidence/26c60-login-password.json) |
+| 关机实测 | [复发原因、内核修复和验收](docs/26c60-shutdown-fix.md) · [两份补丁与回归程序](patches/26c60-shutdown/) · [脱敏读数](evidence/26c60-shutdown-fix.json) |
 | 从另一台电脑接手 | [下一步](docs/next.md) · [音频和环境光](docs/26c60-audio.md) · [此前的 90 秒配置与启动项整理](docs/26c60-shutdown.md) |
 | 核对第一台当前版本 | [主菜单](config/26c60-shutdown/y83top.toml) · [主内核身份与回读](docs/26c60-shutdown-fix.md#verify) · [只读校验器](tools/verify-shutdown.py) |
 | 追溯迁移基线 | [26C60 迁入内置](docs/26c60-internal.md) · [当时的 34 个文件](evidence/26c60-internal.json) |
