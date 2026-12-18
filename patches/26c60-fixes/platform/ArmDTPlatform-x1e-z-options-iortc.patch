@@ -1,0 +1,28 @@
+diff --git a/ArmDTPlatform/ArmDTPlatform.cpp b/ArmDTPlatform/ArmDTPlatform.cpp
+index 2c0dc89..6faaa62 100644
+--- a/ArmDTPlatform/ArmDTPlatform.cpp
++++ b/ArmDTPlatform/ArmDTPlatform.cpp
+@@ -58,7 +58,7 @@ const char *ArmDTPlatform::deleteList (void)
+ 
+ const char *ArmDTPlatform::excludeList (void)
+ {
+-  return "()";
++  return "('options')";
+ }
+ 
+ long ArmDTPlatform::getGMTTimeOfDay (void)
+@@ -176,6 +176,14 @@ bool ArmDTPlatform::configure (IOService *provider)
+   if (!IODTPlatformExpert::configure (provider)) {
+     return false;
+   }
++  // Backport UniXNU/ArmDTPlatform 6efa85bb: XNU IOKitInitializeTime waits up to
++  // 30 s for the "IORTC" resource when /arm-io/rtc is absent from the device tree.
++  IORegistryEntry *rtc = provider->childFromPath ("arm-io/rtc", gIODTPlane);
++  if (rtc != nullptr) {
++    rtc->release ();
++  } else {
++    publishResource ("IORTC");
++  }
+   if (platformStage == 2) {
+     platformStageReset ();
+   }

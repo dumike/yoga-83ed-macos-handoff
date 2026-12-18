@@ -2,7 +2,7 @@
 
 记录范围为 2026 年 12 月 17 日至 18 日，上海时间。两台均为 83ED，但内置盘、机器身份、启动文件、内核及运行记录须分别管理。
 
-**已确认可进入桌面的入口**为内置的 `Yoga 2 83ED macOS 26C60` → `Yoga 83ED - second 32 GiB` → 第 1 项 `27.3 26C60 - full height`。第 3 项在这台机器上两次未能进桌面。下一位维护者请先读[六项待找回的内核修改](second-kernel-next.md)。日常开机无需插盘或按 F12。
+**更新**　[第二台第 5 项](second-fixes.md)已接替第 1 项成为菜单默认值。以下内容记录该次更新前的基线。原始入口为 `Yoga 2 83ED macOS 26C60` → `Yoga 83ED - second 32 GiB` → 第 1 项 `27.3 26C60 - full height`，仍保留以便回退。第 3 项在这台机器上两次未能进入桌面。
 
 [第二台菜单](../config/second-26c60/y83top.toml) · [第三轮实测与 13 项摘要](../evidence/second-26c60.json) · [分组源码摘要](../evidence/second-sources.json) · [离线比对工具](../tools/compare-second.py) · [桌面核查和 113 个文件](../tools/second-runtime.sh) · [最初安装手册](second-83ed.md)
 

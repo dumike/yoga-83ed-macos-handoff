@@ -1,0 +1,49 @@
+--- a/tools/stage1-kc/native-gpu/X1EAdrenoCp.cpp
++++ b/tools/stage1-kc/native-gpu/X1EAdrenoCp.cpp
+@@ -1740,6 +1740,18 @@
+             nudgePreemptYieldLocked(hwWptr);
+         } else if (act == x1e_gpu::PreemptAction::TimeoutDead) {
+             markPreemptDeadLocked("switch-timeout-1s");
++            // TimeoutDead means the switch request is still pending. After a
++            // successful reset only ring 0 is active; discard stale restore flags.
++            if (gCp.recoverEnabled) {
++                if (recoverHungGpuLocked("preempt-switch-timeout")) {
++                    gCp.currentRing[0] = true;
++                    gCp.currentRing[1] = false;
++                    gCp.restoreWptr[0] = gCp.restoreWptr[1] = false;
++                } else {
++                    __atomic_add_fetch(&gCp.faults, 1ULL, __ATOMIC_RELAXED);
++                    updateSharedStatus();
++                }
++            }
+             return;
+         }
+     }
+@@ -2474,9 +2486,10 @@
+                     if (timeoutNs >= 500000000ULL && gCp.recoverEnabled) {
+                         IOLockLock(gCp.lock);
+                         if (static_cast<int32_t>(readDoneForFence(target, nullptr) - target) < 0) {
+-                            __atomic_add_fetch(&gCp.faults, 1ULL, __ATOMIC_RELAXED);
+-                            updateSharedStatus();
+-                            recoverHungGpuLocked("fence-timeout-irq");
++                            if (!recoverHungGpuLocked("fence-timeout-irq")) {
++                                __atomic_add_fetch(&gCp.faults, 1ULL, __ATOMIC_RELAXED);
++                                updateSharedStatus();
++                            }
+                         }
+                         IOLockUnlock(gCp.lock);
+                     }
+@@ -2543,9 +2556,10 @@
+                 if (timeoutNs >= 500000000ULL && gCp.recoverEnabled) {
+                     IOLockLock(gCp.lock);
+                     if (static_cast<int32_t>(readDoneForFence(target, nullptr) - target) < 0) {
+-                        __atomic_add_fetch(&gCp.faults, 1ULL, __ATOMIC_RELAXED);
+-                        updateSharedStatus();
+-                        recoverHungGpuLocked("fence-timeout-poll");
++                        if (!recoverHungGpuLocked("fence-timeout-poll")) {
++                            __atomic_add_fetch(&gCp.faults, 1ULL, __ATOMIC_RELAXED);
++                            updateSharedStatus();
++                        }
+                     }
+                     IOLockUnlock(gCp.lock);
+                 }

@@ -1,13 +1,13 @@
 # Yoga Slim 7x 83ED · macOS 27.3 交接
 
-**2026-12-18 更新｜第二台已拔掉两只盘，不按键自动进入内置 26C60。** 固件顺序为 macOS、Windows，然后才是外接设备。保留内置菜单 20 秒倒计时，默认第 1 项。触控板轻点和 P3 已跨重启确认。第 3 项曾两次无法进入桌面，不能当作已验证回退。
+**2026-12-18 更新｜第二台找回第一台六项改动，分成五份补丁，内置默认第 5 项已拔盘启动，Siri 设置和手势实测通过。** [本次验收与回退步骤](docs/second-fixes.md)。固件顺序未改，macOS 在 Windows 前面。UniXNU 倒计时 20 秒，原第 1 项完整保留，可用方向键选回。第 3 项曾两次无法进入桌面。
 
 **2026-12-17 更新｜第一台关机卡住后自行重启的修复已装入内置主内核。** 只延长超时到 90 秒后曾复发。本次修复传感器文件引用并细化关机保护。机主从苹果菜单关机，电源灯很快熄灭，观察 1 分钟仍保持关机。新内核实测通过 1 次，连续稳定性及上次 APFS 卸载状态待复查。
 
 | 任务 | 入口 |
 | --- | --- |
 | 第二台从安装到自动启动 | [安装实录、故障及逐项对照](docs/second-install.md) · [第二台菜单](config/second-26c60/y83top.toml) · [自动开机实测](evidence/second-autoboot.json) |
-| 换电脑接着查六项修改 | [取证、比对、合并与验收](docs/second-kernel-next.md) · [源码比对](tools/compare-second.py) · [重启后只读检查](tools/second-runtime.sh) |
+| 第二台最新内核和补丁 | [五份补丁与六项验收](docs/second-fixes.md) · [新菜单](config/second-fixes/y83top.toml) · [检查新版](tools/verify-second-fixes.py) · [桌面检查，传入 `--entry-5`](tools/second-runtime.sh) |
 | 登录密码更改失败（5103） | [管理员已成功改密一次，临时标记已撤回](docs/26c60-login-password.md) · [脱敏验收记录](evidence/26c60-login-password.json) |
 | 关机实测 | [复发原因、内核修复和验收](docs/26c60-shutdown-fix.md) · [两份补丁与回归程序](patches/26c60-shutdown/) · [脱敏读数](evidence/26c60-shutdown-fix.json) |
 | 从另一台电脑接手 | [下一步](docs/next.md) · [音频和环境光](docs/26c60-audio.md) · [此前的 90 秒配置与启动项整理](docs/26c60-shutdown.md) |

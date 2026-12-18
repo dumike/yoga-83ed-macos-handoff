@@ -1,0 +1,194 @@
+{
+  "scope": "Second 83ED only. New entry 5 and preserved entry 1. Hashes identify this build, not a portable image.",
+  "source_board": "b7eb8dd7dd46efda09a0c7af4ad4fec116ba17b6",
+  "historical_handoff": "66b8470dfeb82a367515e7a829ed28367b9f1582",
+  "first_reference": "1ea19596ea3c2a233d3643b3ab073db2efa56ccfde831ece4fd9c3c98ccd9c7f",
+  "kernel_build_uuid": "79F0BF9D-6D08-3E45-86DA-D793F60613A7",
+  "kernel_sha256": "505c4d5af208c4c21ad533ff463844b3b4d4371ee590573bef83276398a78438",
+  "new_source_hashes_lf": {
+    "build/xnu-x1e/platform/ArmDTPlatform/ArmDTPlatform.cpp": {
+      "base": "1d25aa7cd519ca838d7f6c640080b53a0f9c42028bb7298b3f667367245435df",
+      "patched": "c0c1b8626a5a092e82a619ae3ab88209208d36e676bcbf60b09aef881edcc990"
+    },
+    "tools/stage1-kc/native-gpu/X1EAdrenoCp.cpp": {
+      "base": "a8d2d2e191636fa71f2cfc184c4bdd8d9560a5789457e4f0891b72a6a6687ed2",
+      "patched": "a562e4f173b257c6d2099d8023c25c6dfb19d3367e3596a36cdecf383b9f5866"
+    },
+    "tools/stage1-kc/native-wifi/X1EApple80211.cpp": {
+      "base": "55ceb911c4bcfab4f2b81a956bf682b76e54943f4d5b9a2f91c8710a4c64c988",
+      "patched": "c723d88f08d2bf9b9d3209ecc33a6716fd373d08e630923731406ef47a54d2c3"
+    },
+    "tools/stage5-wifi/build-ath12k-objs.py": {
+      "base": "b4cefb3abc9c5df2f36b78389c617ade0da25de3202c47514f0d0a6f4ec4addd",
+      "patched": "86e733de6f4db7c007408144abe9962df3a05a19210e26aa9e61ea20f21932e3"
+    },
+    "patches/drivers/Ath12kWifi-83ED-BA.patch": {
+      "base": null,
+      "patched": "f8d6fc9e393fb9af1fc3daee94e134cd9debb888820eb1d6324b91dc0b3fb215"
+    },
+    "build/ath12k/src/src/nw_awdl_bridge.c": {
+      "base": "e62202ce2f6f66921c7ed6532844c54d83ecb33283d272c254cfa590bbe478eb",
+      "compiled_copy": "d06acdb9902b9f7457efcea3f2436ef3595c1182a0de77d232658475c302511b"
+    }
+  },
+  "replay": {
+    "historical_paths": 44,
+    "extra_board_paths": 2,
+    "patches": 5,
+    "features": 6
+  },
+  "build": {
+    "os": "26C60",
+    "kernel": "27.3.0",
+    "kc_members": 107,
+    "segments": 440,
+    "apple_uuid_matches": 93,
+    "trust_modules": 3,
+    "cdhashes": 18805,
+    "menu_args_bytes": 1010,
+    "reused_second_companions": 4
+  },
+  "tests": {
+    "gpu": "simulated timeout and recovery, four upstream host tests",
+    "cached_scan_cases": 30,
+    "awdl_ba": "host mock",
+    "awdl_host_checks": 1657,
+    "sensor_copies": 15501,
+    "sensor_frees": 15501,
+    "sensor_injected_failures": 503,
+    "shutdown_cases": 16384,
+    "fat32_copy": "13 -> 18 -> 13"
+  },
+  "internal_efi_sha256": {
+    "EFI/UniXNU/Drivers/Y83B7.efi": "757295ef4414bc74a0b907b6f78047f02786273af5a867611704ef1a1a9b4d42",
+    "EFI/UniXNU/Payloads/kc-26.macho": "e835ccf7d5470ef499561a7825c4a32174266cbeda243c20c3d4ac317415c536",
+    "EFI/UniXNU/Payloads/kc-26.macho.adt": "f4dc4e07f327769982cf31145e2ba47f05831ffc6d384d043c11f8570b61f1a5",
+    "EFI/UniXNU/Payloads/kc-26.macho.gpuaddon": "a605d92e626eb281c23ecaf28a26f059a10e8c99c240a6324c9a28a6e291933e",
+    "EFI/UniXNU/Payloads/kc-26.macho.trustcache": "469a677af33f5b970768fa6e09a3da27a6eb81e2ab502268deefbf34c8afd971",
+    "EFI/UniXNU/Payloads/kc-26.macho.zro": "1d19800408e0202d59912ebe5508ca02e242b453c8fcaca7799a4a2f760d509f",
+    "EFI/UniXNU/Payloads/kc-b7.macho": "d41b01005df73d398838df87a6af8bf046a0b7bbcade0ac4f5f5d48a5cc4f213",
+    "EFI/UniXNU/Payloads/kc-b7.macho.adt": "be4f4efe6eed7f4d8f25722b53df511b13d17c1917ccc4b7fea2318228176db5",
+    "EFI/UniXNU/Payloads/kc-b7.macho.gpuaddon": "a605d92e626eb281c23ecaf28a26f059a10e8c99c240a6324c9a28a6e291933e",
+    "EFI/UniXNU/Payloads/kc-b7.macho.trustcache": "469a677af33f5b970768fa6e09a3da27a6eb81e2ab502268deefbf34c8afd971",
+    "EFI/UniXNU/Payloads/kc-b7.macho.zro": "e50cb3632ce5bc2d05c25fde370ee6da4bcfbe0e1b91cc6ed68ac5cb33a8ec6f",
+    "EFI/UniXNU/Y83TOP.efi": "fd1d74420ec9d09a349c43279b073cfd400b9842a50c6008a394f1a19194829b",
+    "EFI/UniXNU/y83top.toml": "9b492c175845123df6d75609ebba30770985b662436fda39dee045448670511b",
+    "EFI/UniXNU/Payloads/kc-fix.macho": "505c4d5af208c4c21ad533ff463844b3b4d4371ee590573bef83276398a78438",
+    "EFI/UniXNU/Payloads/kc-fix.macho.adt": "f4dc4e07f327769982cf31145e2ba47f05831ffc6d384d043c11f8570b61f1a5",
+    "EFI/UniXNU/Payloads/kc-fix.macho.zro": "1d19800408e0202d59912ebe5508ca02e242b453c8fcaca7799a4a2f760d509f",
+    "EFI/UniXNU/Payloads/kc-fix.macho.trustcache": "469a677af33f5b970768fa6e09a3da27a6eb81e2ab502268deefbf34c8afd971",
+    "EFI/UniXNU/Payloads/kc-fix.macho.gpuaddon": "a605d92e626eb281c23ecaf28a26f059a10e8c99c240a6324c9a28a6e291933e"
+  },
+  "runtime": {
+    "date_local": "2026-12-18",
+    "boot_count_observed": 1,
+    "entry": 5,
+    "bootargs_sha256_with_lf": "990c52ca466a0a3a325d4a4702fb77b9fed693d475cb673f0291227f05c9fe2e",
+    "loaded": {
+      "kpi": 7,
+      "apple": 67,
+      "board": 13
+    },
+    "fixed_files": 113,
+    "runtime_check_exit_after_startup": 0,
+    "siri": {
+      "settings_scroll_owner_verified": true,
+      "platform_name": "x1e80100",
+      "before_current_boot_report_counts": {
+        "SiriPreferenceExtension": 1,
+        "axassetsd": 4
+      },
+      "after_current_boot_report_counts": {
+        "SiriPreferenceExtension": 0,
+        "sirittsd": 0,
+        "axassetsd": 0
+      },
+      "duration_matched": false,
+      "voice_tested": false
+    },
+    "power": {
+      "displayed_health": "Normal",
+      "reported_percent": 100,
+      "cycles": 2,
+      "raw_max": 9067,
+      "design": 9067,
+      "options_iodtnvram": 1,
+      "observed_nvram_errors": 0,
+      "health_validation_warnings": 1,
+      "cold_history_verified": false
+    },
+    "time": {
+      "resource": 1,
+      "driver_instance": 0,
+      "early_wall_clock_correct": false,
+      "clock_correct_after_network": true,
+      "initial_epoch_in_source": 1796200000
+    },
+    "display": {
+      "pixels": [
+        2944,
+        1840
+      ],
+      "points": [
+        1472,
+        920
+      ],
+      "refresh_hz": 90,
+      "scale": 2,
+      "top_inset": 0,
+      "menu_points": 30,
+      "profile": "Display P3",
+      "renderer": "Adreno",
+      "formats": [
+        80,
+        552,
+        554
+      ],
+      "command_completed": true,
+      "observed_gpu_timeout_or_reset": 0,
+      "real_recovery_tested": false,
+      "drag_and_tap_owner_verified": true
+    },
+    "network": {
+      "default_route": "en0",
+      "https_status": 200,
+      "cached_requests": 6,
+      "cached_empty": 1,
+      "private_address_errors": 9,
+      "awdl_attached": true,
+      "awdl_wait_timeouts": 0,
+      "airdrop_both_ways_verified": false
+    },
+    "boot_event_seconds": {
+      "xart_mount": 25.24,
+      "next_launch_task": 85.55,
+      "data_mount": 85.71,
+      "first_auto_attempt": 87.74,
+      "join_request": 96.11,
+      "connected": 96.5,
+      "first_ipv4_event": 97.65
+    },
+    "audio_awdl_job_exit": 0,
+    "ambient_light_reports_increased": true,
+    "shutdown_tested_this_round": false
+  },
+  "installation": {
+    "second_only": true,
+    "preserved_original_files": 12,
+    "added_files": 5,
+    "replaced": [
+      "EFI/UniXNU/y83top.toml"
+    ],
+    "ram_install_rollback": [
+      13,
+      18,
+      13
+    ],
+    "readback_files": 18,
+    "fat_copies_match": true,
+    "gpt_unchanged": true,
+    "firmware_order_unchanged": true,
+    "external_drives_after_reboot": 0,
+    "fallback_reboot_tested_this_round": false
+  }
+}

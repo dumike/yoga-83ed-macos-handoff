@@ -1,16 +1,21 @@
 #!/bin/bash
-# 仅核对第二台 Yoga 83ED 的 26C60 日常入口。在当前桌面用户下运行。
+# 在第二台 Yoga 83ED 的桌面账户运行。无参数核对原第 1 项，--entry-5 核对新增第 5 项。
 # 不改设置，不读钥匙串，不拍摄，不上传，不使用 sudo。返回 2 表示存在差异或未能读取。
 export LC_ALL=C PATH=/usr/bin:/bin:/usr/sbin:/sbin
 set -uo pipefail
+case "$#:${1-}" in
+  0:|1:--entry-1) expected_kernel=FF39219F-706F-3794-9785-40F9EB3CB5E3; entry=1 ;;
+  1:--entry-5) expected_kernel=79F0BF9D-6D08-3E45-86DA-D793F60613A7; entry=5 ;;
+  *) echo 'Usage: second-runtime.sh [--entry-1|--entry-5]' >&2; exit 2 ;;
+esac
 issues=0
 bad() { printf 'CHECK  %s\n' "$*"; issues=$((issues+1)); }
 expect() { if [ "$2" = "$3" ]; then printf 'OK     %s %s\n' "$1" "$2"; else bad "$1 observed=$2 expected=$3"; fi; }
 if [ "$(uname -s)" != Darwin ] || [ "$(id -u)" != "$(stat -f %u /dev/console)" ] || [ "$(id -u)" = 0 ];then echo 'Run in the logged-in macOS desktop account.'; exit 2; fi
-echo 'Daily boot and hardware'
+echo "Second 83ED, expected menu entry $entry"
 expect macOS "$(sw_vers -buildVersion)" 26C60
 expect Darwin "$(uname -r)" 27.3.0
-expect kernel "$(sysctl -n kern.uuid)" FF39219F-706F-3794-9785-40F9EB3CB5E3
+expect kernel "$(sysctl -n kern.uuid)" "$expected_kernel"
 expect bootargs "$(sysctl -n kern.bootargs|shasum -a 256|cut -c1-64)" 990c52ca466a0a3a325d4a4702fb77b9fed693d475cb673f0291227f05c9fe2e
 expect bytes "$(sysctl -n hw.memsize)" 34359738368
 expect usable "$(sysctl -n hw.memsize_usable)" 31941722112
@@ -29,6 +34,17 @@ printf '%s\n' "$health" |grep -Eq 'Condition: +Normal' || bad 'Battery health no
 cnt=$(ioreg -p IODeviceTree -w0 -l |grep -c '"platform-name" =')
 [ "$cnt" -gt 0 ] && echo 'INFO   platform-name visible' || bad 'platform-name absent in device tree'
 printf 'INFO   IORTC records %s\n' "$(ioreg -w0 -r -c IORTC |grep -c 'class ')"
+# The fallback publishes an IOResources property even without an IORTC class instance.
+rtc=$(ioreg -r -n IOResources -l -w0 -d 1 |grep -c '"IORTC" =')
+printf 'INFO   IOResources IORTC properties %s\n' "$rtc"
+# Test the resource, not a driver class count, on this specific build.
+if [ "$entry" = 5 ]; then
+ expect IORTC-resource "$rtc" 1
+ dt=$(ioreg -p IODeviceTree -d 2 -w0 -l | grep -Fc '"platform-name" = <"x1e80100">')
+ expect platform-data "$dt" 1
+ nv=$(ioreg -r -d 1 -n options | grep -c 'class IODTNVRAM,')
+ expect options-driver "$nv" 1
+fi
 printf 'INFO   core service overrides\n'
 launchctl print-disabled system | grep -E 'watchdogd|BlueTool|PerfPowerServices' || :
 echo 'Display, gestures and live I2C properties'
@@ -63,7 +79,20 @@ expect route "$(route -n get default 2>/dev/null|awk '/interface:/{print $NF}')"
 aw=$(sysctl -b debug.x1e_wifi_awdl_stats 2>/dev/null |tr '\000' '\n' |head -1)
 [[ " $aw " == *" started=1 "* && " $aw " == *" attached=1 "* ]] && echo 'OK     AWDL attached' || bad 'AWDL not confirmed'
 for job in local.yoga83ed.audio-awdl com.x1e.smc-enable org.x1e.display-ready org.droidvm.user-home;do
- expect "$job" "$(launchctl print system/$job 2>/dev/null|awk '/last exit code =/{print $NF;exit}')" 0
+ # A fresh session can be sampled before the one-shot job has finished.
+ # Wait only for an actually running job. Never start or stop a service.
+ tries=0
+ while :; do
+  info=$(launchctl print "system/$job" 2>/dev/null)
+  state=$(printf '%s\n' "$info" | awk '/^[[:space:]]*state =/{print $3;exit}')
+  code=$(printf '%s\n' "$info" | awk '/last exit code =/{print $NF;exit}')
+  if [ "$job" != local.yoga83ed.audio-awdl ] || [ "$state" != running ]; then break; fi
+  if [ "$tries" -ge 30 ]; then code=still-running; break; fi
+  if [ "$tries" -eq 0 ]; then echo 'Waiting up to 60 seconds for audio and AWDL initialization'; fi
+  sleep 2
+  tries=$((tries+1))
+ done
+ expect "$job" "$code" 0
 done
 for n in org.x1e.wifi.supplicant org.x1e.bluetool org.x1e.dp0 com.x1e.vt-encoderd;do
  expect "$n" "$(launchctl print system/$n 2>/dev/null|awk '/^[[:space:]]*state =/{if(!seen++)print $3}')" running
@@ -237,5 +266,5 @@ else
   bad 'boot identity unavailable'
 fi
 echo "Check items with differences or missing data: $issues"
-echo 'This checks the second Yoga daily boot only. No power-off, peripherals, camera, user content or stress tests.'
+echo 'Second Yoga only. No power-off, peripherals, camera, user content or stress tests.'
 [ "$issues" -eq 0 ] || exit 2

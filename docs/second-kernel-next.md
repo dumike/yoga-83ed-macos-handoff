@@ -1,5 +1,7 @@
 # 接手第二台 83ED，找回 12 月 17 日下午的六项改动
 
+> **2026-12-18 已找回差分。** 本文保留取证时的基线与六项验收要求。[第 5 项实录](second-fixes.md)列出已找回的源码、构建次序和当前进度。对第 5 项使用 `tools/verify-second-fixes.py` 和 `bash tools/second-runtime.sh --entry-5`。
+
 **请先保住原维护电脑上的构建现场。** 先复制原工程、未提交改动、构建日志、生成源码以及当时的内核，再运行任何清理或重建命令。特别是 `build/xnu-x1e/`，单看 Git 提交可能会漏掉手工修改。把副本保存在自己能控制的私有位置。不要公开整树或把第一台 EFI 直接写到第二台。
 
 [第二台实录](second-install.md) · [第一台下午改动的原始文字记录](26c60-shutdown.md) · [随后的关机修复](26c60-shutdown-fix.md) · [第二台 44 份构建源摘要](../evidence/second-sources.json) · [运行数据](../evidence/second-26c60.json)
