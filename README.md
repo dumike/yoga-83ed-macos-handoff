@@ -8,6 +8,7 @@
 
 | 任务 | 入口 |
 | --- | --- |
+| **新机装机与全量 Bug Fix 清单** | [按阶段逐项核对的 22 项检查清单（防漏掉）](docs/new-machine-checklist.md) |
 | 第二台原生 CMIO 摄像头 | [激活、SIL 修复与重启持久性记录](docs/second-camera-cmio.md) · [含维护项的 6 项菜单](config/second-camera/y83top.toml) · [脱敏验收记录](evidence/second-camera-cmio.json) · [离线校验](tools/verify-second-camera.py) · [桌面只读检查](tools/second-camera-check.sh) |
 | 第二台从安装到自动启动 | [安装实录、故障及逐项对照](docs/second-install.md) · [第二台菜单](config/second-26c60/y83top.toml) · [自动开机实测](evidence/second-autoboot.json) |
 | 第二台最新内核和补丁 | [五份补丁与六项验收](docs/second-fixes.md) · [新菜单](config/second-fixes/y83top.toml) · [检查新版](tools/verify-second-fixes.py) · [桌面检查，传入 `--entry-5`](tools/second-runtime.sh) |
