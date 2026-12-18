@@ -1,0 +1,96 @@
+{
+  "scope": "Second 83ED only. Native OV02C10 CoreMediaIO system camera activation without paid Apple Developer membership, WindowServer SILManagerAssets fix, and post-reboot persistence on unmodified default entry 5 (lp-sip0=2050).",
+  "date_local": "2026-12-18",
+  "source_board": "b7eb8dd7dd46efda09a0c7af4ad4fec116ba17b6",
+  "base_handoff": "3651370",
+  "os": {
+    "product_version": "27.3",
+    "build_version": "26C60",
+    "darwin_release": "27.3.0",
+    "model": "Mac17,11",
+    "kernel_build_uuid": "79F0BF9D-6D08-3E45-86DA-D793F60613A7"
+  },
+  "menu": {
+    "previous_path": "config/second-fixes/y83top.toml",
+    "previous_sha256": "9b492c175845123df6d75609ebba30770985b662436fda39dee045448670511b",
+    "updated_path": "config/second-camera/y83top.toml",
+    "updated_sha256": "8563a4cd175c1a486d2e1564955e5595feb79864ae47dca03f6aa43db46a7a78",
+    "default_entry": "fix48",
+    "added_maintenance_entry": {
+      "id": "cam2051",
+      "title": "6  27.3 26C60 - camera sysext test (lp-sip0=2051)",
+      "payload": "Payloads/kc-fix.macho",
+      "single_bit_delta": "lp-sip0=2050 (0x802) -> lp-sip0=2051 (0x803, adds CSR_ALLOW_UNTRUSTED_KEXTS = 0x1)"
+    }
+  },
+  "binary_findings_26C60": {
+    "sysextd_csr_check_mask": "0x1 (CSR_ALLOW_UNTRUSTED_KEXTS)",
+    "sysextd_requirement_when_csr1_allowed": "always",
+    "systemextensionsctl_csr_check_mask": "0x1 (CSR_ALLOW_UNTRUSTED_KEXTS)",
+    "cmio_registerassistantservice_checks": [
+      "SecCodeCopySigningInformation entitlements dict",
+      "CMIOExtensionMachServiceName prefix matches com.apple.security.application-groups",
+      "no TeamIdentifier or SecRequirement or csr_check"
+    ],
+    "sysextd_boot_restore": "restoring state from extensions DB restores activated_enabled directly without re-running SecStaticCodeCheckValidity"
+  },
+  "cmio_bundles": {
+    "host_app": "/Applications/X1E Camera Extension.app",
+    "host_identifier": "com.x1e.camera.sysext",
+    "host_cdhash_sha256": "62f986779ce37a9520daacf27c2868920059a0f2",
+    "extension_identifier": "com.x1e.camera.sysext.Extension",
+    "extension_cdhash_sha256": "4b8d1f498ec5a429e43788b8448ab1055f22a686",
+    "signature_type": "adhoc",
+    "team_identifier": "not set",
+    "apple_developer_account_required": false,
+    "systemextensionsctl_developer_mode_enabled": false,
+    "viewer_app_preserved": "/Applications/X1E Camera.app"
+  },
+  "sil_windowserver_fix": {
+    "symptom": "WindowServer SIGABRT in -[CASecureIndicatorLayer _copyRenderLayer:layerFlags:commitFlags:] when camera activated",
+    "missing_path": "/System/Cryptexes/ExclaveOS/System/ExclaveKit/System/Library/PrivateFrameworks/SILManagerAssets.framework/",
+    "existing_apple_assets": "/System/Library/PrivateFrameworks/SILManagerAssets.framework",
+    "preboot_symlink_created": "/System/Volumes/Preboot/Cryptexes/ExclaveOS/System/ExclaveKit/System/Library/PrivateFrameworks/SILManagerAssets.framework -> /System/Library/PrivateFrameworks/SILManagerAssets.framework",
+    "preboot_remounted_ro_on_reboot": true
+  },
+  "observations": {
+    "entry_6_lp_sip0_2051": {
+      "activation_state": "activated enabled",
+      "camera_enumerated": {
+        "name": "X1E FaceTime HD Camera",
+        "model_id": "OV02C10 (Yoga Slim 7x)",
+        "unique_id": "x1e-ov02c10-front"
+      },
+      "photo_booth_after_sil_fix": {
+        "resolution": "1920x1080",
+        "frames_captured": 293,
+        "observed_fps_windows": [26.81, 25.44],
+        "late_frames": 2,
+        "rearmed": 1,
+        "undo_left": 0,
+        "windowserver_crashes_after_fix": 0,
+        "hardware_led_off_after_exit": true
+      }
+    },
+    "entry_5_default_lp_sip0_2050_after_reboot": {
+      "bootargs_sha256_with_lf": "990c52ca466a0a3a325d4a4702fb77b9fed693d475cb673f0291227f05c9fe2e",
+      "sip_status": "enabled",
+      "activation_state": "activated enabled",
+      "extension_process_running_under": "_cmiodalassistants",
+      "camera_enumerated": {
+        "name": "X1E FaceTime HD Camera",
+        "model_id": "OV02C10 (Yoga Slim 7x)",
+        "unique_id": "x1e-ov02c10-front"
+      },
+      "preboot_mount_ro_with_sil_link": true,
+      "second_runtime_entry_5_exit_code": 0,
+      "second_runtime_fixed_files_ok": 113,
+      "second_runtime_diffs": 0
+    }
+  },
+  "pending_verification": [
+    "Live capture in Photo Booth / FaceTime after rebooting back to default entry 5 (lp-sip0=2050)",
+    "WeChat camera selection, live video, and LED off on exit",
+    "Tencent Meeting camera selection, live video, and LED off on exit"
+  ]
+}

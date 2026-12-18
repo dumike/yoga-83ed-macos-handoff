@@ -1,11 +1,14 @@
 # Yoga Slim 7x 83ED · macOS 27.3 交接
 
+**2026-12-18 更新（摄像头）｜第二台原生 OV02C10 CMIO 系统摄像头已完成免付费开发者账号激活、`WindowServer` 隐私指示灯（`SILManagerAssets`）修复，并验证重启切回原默认第 5 项（`lp-sip0=2050`）后仍自动保持 `[activated enabled]`、枚举 `X1E FaceTime HD Camera`，且 `second-runtime.sh --entry-5` 113 项检查零回归通过。** [详细根因、实测与回退步骤](docs/second-camera-cmio.md)。默认启动项仍为第 5 项 `fix48`（`lp-sip0=2050`），第 6 项 `cam2051` 仅为手动按 6 进入的一次性维护入口。第 5 项下的实拍复测及微信/腾讯会议待安装后补测。
+
 **2026-12-18 更新｜第二台找回第一台六项改动，分成五份补丁，内置默认第 5 项已拔盘启动，Siri 设置和手势实测通过。** [本次验收与回退步骤](docs/second-fixes.md)。固件顺序未改，macOS 在 Windows 前面。UniXNU 倒计时 20 秒，原第 1 项完整保留，可用方向键选回。第 3 项曾两次无法进入桌面。
 
 **2026-12-17 更新｜第一台关机卡住后自行重启的修复已装入内置主内核。** 只延长超时到 90 秒后曾复发。本次修复传感器文件引用并细化关机保护。机主从苹果菜单关机，电源灯很快熄灭，观察 1 分钟仍保持关机。新内核实测通过 1 次，连续稳定性及上次 APFS 卸载状态待复查。
 
 | 任务 | 入口 |
 | --- | --- |
+| 第二台原生 CMIO 摄像头 | [激活、SIL 修复与重启持久性记录](docs/second-camera-cmio.md) · [含维护项的 6 项菜单](config/second-camera/y83top.toml) · [脱敏验收记录](evidence/second-camera-cmio.json) · [离线校验](tools/verify-second-camera.py) · [桌面只读检查](tools/second-camera-check.sh) |
 | 第二台从安装到自动启动 | [安装实录、故障及逐项对照](docs/second-install.md) · [第二台菜单](config/second-26c60/y83top.toml) · [自动开机实测](evidence/second-autoboot.json) |
 | 第二台最新内核和补丁 | [五份补丁与六项验收](docs/second-fixes.md) · [新菜单](config/second-fixes/y83top.toml) · [检查新版](tools/verify-second-fixes.py) · [桌面检查，传入 `--entry-5`](tools/second-runtime.sh) |
 | 登录密码更改失败（5103） | [管理员已成功改密一次，临时标记已撤回](docs/26c60-login-password.md) · [脱敏验收记录](evidence/26c60-login-password.json) |
