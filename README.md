@@ -1,5 +1,7 @@
 # Yoga Slim 7x 83ED · macOS 27.3 交接
 
+**2026-12-19 更新（双机 `5057ceb` 与遗留问题总账）｜两台 83ED 均已更新至上游 [`5057ceb`](https://github.com/sqlsec/Snapdragon-Hackintosh/commit/5057ceb07ad04c1c72740349e64fd7367c243d57)（含 PR #17 HID 死锁修复、PR #20 Metal 修复、`FairPlayIOKit`、SMC 电池健康），并完成 GPU 共享着色器缓存同步与第二台 Clash TUN 劫持 NTP 校时修复。不启 NPU 时两台已连续稳定运行近 4 小时、长时熄屏零重启。** 详见 [**双机当前状态、已排雷项与待等上游修复的问题总账**](docs/2026-12-19-status-and-known-issues.md)（含 NPU/CDSP 重启、上游 #24 `mockfs`、#22 SMMU 偏移、5103 改密、摄像头激活前置条件等完整避坑清单）。
+
 **2026-12-18 更新（摄像头）｜第二台原生 OV02C10 CMIO 系统摄像头已完成免付费开发者账号激活、`WindowServer` 隐私指示灯（`SILManagerAssets`）修复，并验证重启切回原默认第 5 项（`lp-sip0=2050`）后仍自动保持 `[activated enabled]`、枚举 `X1E FaceTime HD Camera`，且 `second-runtime.sh --entry-5` 113 项检查零回归通过。** [详细根因、实测与回退步骤](docs/second-camera-cmio.md)。默认启动项仍为第 5 项 `fix48`（`lp-sip0=2050`），第 6 项 `cam2051` 仅为手动按 6 进入的一次性维护入口。第 5 项下的实拍复测及微信/腾讯会议待安装后补测。
 
 **2026-12-18 更新｜第二台找回第一台六项改动，分成五份补丁，内置默认第 5 项已拔盘启动，Siri 设置和手势实测通过。** [本次验收与回退步骤](docs/second-fixes.md)。固件顺序未改，macOS 在 Windows 前面。UniXNU 倒计时 20 秒，原第 1 项完整保留，可用方向键选回。第 3 项曾两次无法进入桌面。
@@ -8,6 +10,7 @@
 
 | 任务 | 入口 |
 | --- | --- |
+| **2026-12-19 双机状态与遗留问题总账** | [**`5057ceb` 已修复项、未修 BUG、避坑红线与未测清单（先看这里）**](docs/2026-12-19-status-and-known-issues.md) |
 | **新机装机与全量 Bug Fix 清单** | [按阶段逐项核对的 22 项检查清单（防漏掉）](docs/new-machine-checklist.md) |
 | 第二台原生 CMIO 摄像头 | [激活、SIL 修复与重启持久性记录](docs/second-camera-cmio.md) · [含维护项的 6 项菜单](config/second-camera/y83top.toml) · [脱敏验收记录](evidence/second-camera-cmio.json) · [离线校验](tools/verify-second-camera.py) · [桌面只读检查](tools/second-camera-check.sh) |
 | 第二台从安装到自动启动 | [安装实录、故障及逐项对照](docs/second-install.md) · [第二台菜单](config/second-26c60/y83top.toml) · [自动开机实测](evidence/second-autoboot.json) |
